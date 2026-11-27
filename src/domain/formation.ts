@@ -78,3 +78,83 @@ export const withSections = (formation: TrainFormation): TrainFormation => {
   });
   return { ...formation, coaches };
 };
+
+/** One end of a coach or of the train, in the order the Wagenreihung lists its coaches. */
+export type CoachEnd = 'start' | 'end';
+
+/** A control car or power car: a vehicle with one cab. */
+const hasOneCab = (coach: Coach | undefined): boolean =>
+  coach?.features.includes('controlCar') === true || coach?.features.includes('powerCar') === true;
+
+const hasCab = (coach: Coach | undefined): boolean =>
+  hasOneCab(coach) || coach?.features.includes('locomotive') === true;
+
+/**
+ * The end a control car or power car has its one cab at. At either end of the train it faces
+ * outwards. Inside the train it stands at a coupling — two units, as in a double ICE 3, or a
+ * locomotive — and faces the one neighbour that has a cab itself. Where that does not tell, it
+ * faces the end of the half of the train it stands in.
+ *
+ * Undefined for every other vehicle, a locomotive included: it has a cab at both ends.
+ */
+export const cabEnd = (coaches: readonly Coach[], position: number): CoachEnd | undefined => {
+  if (!hasOneCab(coaches[position])) return undefined;
+  if (position === 0) return 'start';
+  if (position === coaches.length - 1) return 'end';
+  const cabBefore = hasCab(coaches[position - 1]);
+  const cabAfter = hasCab(coaches[position + 1]);
+  if (cabBefore !== cabAfter) return cabBefore ? 'start' : 'end';
+  return position < coaches.length / 2 ? 'start' : 'end';
+};
+
+/**
+ * How much of a coach is first class: all of it, part of it (first and second class, or first
+ * class and a restaurant), or none.
+ */
+const firstClassShare = (coach: Coach | undefined): 'whole' | 'part' | 'none' => {
+  if (coach?.travelClass === 'mixed') return 'part';
+  if (coach?.travelClass !== 'first') return 'none';
+  return coach.features.includes('dining') ? 'part' : 'whole';
+};
+
+/**
+ * The end a part-first-class coach has its first class at: towards the first class next to it,
+ * as on the real coaches, where the first-class compartments adjoin. A wholly first-class
+ * neighbour counts before a part-first-class one. Undefined where it cannot be told — no first
+ * class next to it, or as much on both sides — and for every other coach.
+ */
+export const firstClassSide = (
+  coaches: readonly Coach[],
+  position: number,
+): CoachEnd | undefined => {
+  if (firstClassShare(coaches[position]) !== 'part') return undefined;
+  const before = firstClassShare(coaches[position - 1]);
+  const after = firstClassShare(coaches[position + 1]);
+  for (const share of ['whole', 'part'] as const) {
+    if (before === share && after !== share) return 'start';
+    if (after === share && before !== share) return 'end';
+    if (before === share) return undefined;
+  }
+  return undefined;
+};
+
+/** Consecutive coaches in the same Bahnsteigabschnitt. */
+export interface SectionRun {
+  /** Undefined for a run of coaches without a Bahnsteigabschnitt. */
+  readonly section: string | undefined;
+  /** Position of the run's first coach in the Wagenreihung. */
+  readonly start: number;
+  readonly count: number;
+}
+
+/** The coaches grouped into runs of the same Bahnsteigabschnitt, in the Wagenreihung's order. */
+export const sectionRuns = (coaches: readonly Coach[]): readonly SectionRun[] =>
+  coaches.reduce<SectionRun[]>((runs, coach, position) => {
+    const last = runs.at(-1);
+    if (last !== undefined && last.section === coach.section) {
+      runs[runs.length - 1] = { ...last, count: last.count + 1 };
+    } else {
+      runs.push({ section: coach.section, start: position, count: 1 });
+    }
+    return runs;
+  }, []);

@@ -1,6 +1,6 @@
 import { Pictogram } from './Pictogram';
 import styles from './zza.module.css';
-import { isPlaced } from '@/domain/formation';
+import { cabEnd, firstClassSide, isPlaced, sectionRuns } from '@/domain/formation';
 import type { Coach, CoachClass, TrainFormation } from '@/domain/formation';
 
 export interface TrainFormationDisplayProps {
@@ -54,11 +54,7 @@ export const TrainFormationDisplay = ({
     >
       {isPlaced(formation)
         ? sectionRuns(coaches).map(({ section, start, count }) => (
-            <span
-              key={`${section}-${start}`}
-              className={styles.section}
-              style={{ gridColumn: `span ${count}` }}
-            >
+            <span key={start} className={styles.section} style={{ gridColumn: `span ${count}` }}>
               {section}
             </span>
           ))
@@ -74,7 +70,7 @@ export const TrainFormationDisplay = ({
           data-class={coach.travelClass}
           data-features={coach.features.join(' ')}
           data-shape={shapeOf(coaches, position)}
-          data-first-class-side={firstClassSideOf(coaches, position)}
+          data-first-class-side={firstClassSide(coaches, position)}
         >
           {edgesOf(shapeOf(coaches, position)).map((edge) => (
             <Edge key={edge} edge={edge} />
@@ -94,79 +90,16 @@ const coachContent = (coach: Coach, coachLabel: 'class' | 'number') => {
   return classLabels[coach.travelClass];
 };
 
-/** Consecutive coaches in the same Bahnsteigabschnitt, which share one letter above them. */
-const sectionRuns = (coaches: readonly Coach[]) =>
-  coaches.reduce<{ section: string; start: number; count: number }[]>((runs, coach, position) => {
-    const last = runs.at(-1);
-    if (last !== undefined && last.section === coach.section) {
-      last.count += 1;
-    } else {
-      runs.push({ section: coach.section ?? '', start: position, count: 1 });
-    }
-    return runs;
-  }, []);
-
 /**
  * A box that is not a plain rectangle: a control car is cut at the end its cab faces, a
  * locomotive is slanted towards the middle at both ends.
  */
 type Shape = 'cab-start' | 'cab-end' | 'locomotive';
 
-/** A control car or power car: a vehicle with one cab, at the end it faces. */
-const hasOneCab = (coach: Coach | undefined): boolean =>
-  coach?.features.includes('controlCar') === true || coach?.features.includes('powerCar') === true;
-
-const hasCab = (coach: Coach | undefined): boolean =>
-  hasOneCab(coach) || coach?.features.includes('locomotive') === true;
-
-/**
- * Which end a control car's or power car's cab faces. At either end of the train it faces
- * outwards. Inside the train it stands at a coupling — two units, as in a double ICE 3, or a
- * locomotive — and faces the one neighbour that has a cab itself. Where that does not tell, it
- * faces the end of the half of the train it stands in.
- */
 const shapeOf = (coaches: readonly Coach[], position: number): Shape | undefined => {
-  const coach = coaches[position];
-  if (coach?.features.includes('locomotive') === true) return 'locomotive';
-  if (!hasOneCab(coach)) return undefined;
-  if (position === 0) return 'cab-start';
-  if (position === coaches.length - 1) return 'cab-end';
-  const cabBefore = hasCab(coaches[position - 1]);
-  const cabAfter = hasCab(coaches[position + 1]);
-  if (cabBefore !== cabAfter) return cabBefore ? 'cab-start' : 'cab-end';
-  return position < coaches.length / 2 ? 'cab-start' : 'cab-end';
-};
-
-/**
- * How much of a coach is first class: all of it, part of it (first and second class, or first
- * class and a restaurant), or none.
- */
-const firstClassShare = (coach: Coach | undefined): 'whole' | 'part' | 'none' => {
-  if (coach?.travelClass === 'mixed') return 'part';
-  if (coach?.travelClass !== 'first') return 'none';
-  return coach.features.includes('dining') ? 'part' : 'whole';
-};
-
-/**
- * Which end a part-first-class coach has its first-class half at: towards the first class next
- * to it, as on the real coaches, where the first-class compartments adjoin. A wholly first-class
- * neighbour counts before a part-first-class one. Undefined where it cannot be told — no first
- * class next to it, or as much on both sides — and for every other coach; the design then draws
- * its default.
- */
-const firstClassSideOf = (
-  coaches: readonly Coach[],
-  position: number,
-): 'start' | 'end' | undefined => {
-  if (firstClassShare(coaches[position]) !== 'part') return undefined;
-  const before = firstClassShare(coaches[position - 1]);
-  const after = firstClassShare(coaches[position + 1]);
-  for (const share of ['whole', 'part'] as const) {
-    if (before === share && after !== share) return 'start';
-    if (after === share && before !== share) return 'end';
-    if (before === share) return undefined;
-  }
-  return undefined;
+  if (coaches[position]?.features.includes('locomotive') === true) return 'locomotive';
+  const end = cabEnd(coaches, position);
+  return end === undefined ? undefined : `cab-${end}`;
 };
 
 /** The slanted edges a shape has, each drawn as a line of its own. */
