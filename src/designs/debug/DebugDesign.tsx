@@ -1,11 +1,6 @@
-import {
-  FittedText,
-  Ticker,
-  TrainFormationDisplay,
-  formatClockTime,
-  formatDelay,
-} from '@/components/zza';
+import { FittedText, Ticker, formatClockTime, formatDelay } from '@/components/zza';
 import { headlineStation } from '@/domain/boardEntry';
+import { sectionRuns } from '@/domain/formation';
 import { displayableMessages } from '@/domain/message';
 import { isSamePlatform } from '@/domain/station';
 import { formatTrainRef } from '@/domain/train';
@@ -14,6 +9,7 @@ import { useBlink } from '@/hooks/useBlink';
 import { useRotation } from '@/hooks/useRotation';
 import styles from './debug.module.css';
 import type { BoardEntry } from '@/domain/boardEntry';
+import type { TrainFormation } from '@/domain/formation';
 import type { ZzaBoardViewModel } from '@/hooks/useZzaBoard';
 
 export interface DebugDesignProps {
@@ -86,9 +82,7 @@ export const DebugDesign = ({ board }: DebugDesignProps) => {
             <span className={blinkVisible ? styles.hint : styles.hintHidden}>
               {hintFor(current, ready.platform) ?? ''}
             </span>
-            <span className={styles.formation}>
-              <TrainFormationDisplay formation={current.formation} />
-            </span>
+            <span className={styles.formation}>{formationText(current.formation)}</span>
           </div>
         </section>
       )}
@@ -132,6 +126,23 @@ const hintFor = (entry: BoardEntry, platform: string | undefined): string | unde
   }
   if (entry.kind === 'terminatingArrival') return 'ENDET';
   return undefined;
+};
+
+/**
+ * The Wagenreihung as plain data, not as a strip: this design is there to inspect what the model
+ * holds, so it lists each Bahnsteigabschnitt with the numbers of the coaches in it and says
+ * whether the source knows today's train or only the timetable. An unnumbered coach is a dot.
+ */
+const formationText = (formation: TrainFormation | undefined): string => {
+  if (formation === undefined) return '';
+  const runs = sectionRuns(formation.coaches).map(({ section, start, count }) => {
+    const numbers = formation.coaches
+      .slice(start, start + count)
+      .map((coach) => coach.number ?? '·')
+      .join(' ');
+    return section === undefined ? numbers : `${section}: ${numbers}`;
+  });
+  return `${runs.join(' | ')} (${formation.accuracy === 'actual' ? 'IST' : 'PLAN'})`;
 };
 
 /** What the rotating panel cycles through: the via stops, the route changes, then each message. */
