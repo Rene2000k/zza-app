@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { designIds } from '@/designs/registry';
 import { providerIds } from '@/providers/departureRegistry';
+import { formationProviderIds } from '@/providers/formationRegistry';
 import { displayConfigSchema, parseConfig, toSearch } from '../config';
 import { ConfigFields } from './ConfigFields';
 import { fieldParams } from './configFieldValues';
@@ -36,12 +37,19 @@ const SetupForm = () => {
 
   const [fields, setFields] = useState<ConfigFieldValues>(() => {
     const requested = initial.get('provider');
+    const requestedFormation = initial.get('formationProvider');
     return {
       station: initial.get('station') ?? '',
       platform: initial.get('platform') ?? '',
       design: initial.get('design') ?? designIds()[0] ?? '',
       provider:
         requested !== null && providerIds().includes(requested) ? requested : DEFAULT_PROVIDER,
+      // Unlike the departure source, no Wagenreihung source is the real one: the display's own
+      // default, none, is the right start.
+      formationProvider:
+        requestedFormation !== null && formationProviderIds().includes(requestedFormation)
+          ? requestedFormation
+          : defaults.formationProvider.parse(undefined),
     };
   });
   const [refreshSeconds, setRefreshSeconds] = useState(
