@@ -1,0 +1,145 @@
+/*
+ * V4's Wagenstandsanzeiger: one grid column per coach, all of equal width (61 px, shrinking when
+ * a train is too long for the field); the Bahnsteigabschnitt letters in the first row span the
+ * columns of their coaches, the coach boxes fill the second. Measurements are in layout.md.
+ *
+ * A coach's shape (data-shape) is drawn in two parts: clip-path cuts the box, an svg line draws
+ * the cut's edge (.edge). The upright rest of a slanted end is the box's own border there.
+ */
+.formation {
+  /* Outline of a box, and twice of it the slanted edge's line (see .edge polyline). */
+  --stroke: 3px;
+  /* How far in a cab end is cut, and how far a locomotive is slanted. */
+  --cab: 24px;
+  --nose: 8px;
+
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-content: center;
+  column-gap: 5px;
+}
+
+.section {
+  grid-row: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+/*
+ * V4 draws a coach as two rules, above and below its number. A shaped end is closed: below a
+ * cab's cut, and at a locomotive's two points, the end is the box's own side border.
+ */
+.coach {
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+  border: var(--stroke) solid currentColor;
+  border-left-width: 0;
+  border-right-width: 0;
+}
+
+.coach[data-shape='cab-start'],
+.coach[data-shape='locomotive'] {
+  border-left-width: var(--stroke);
+}
+
+.coach[data-shape='cab-end'],
+.coach[data-shape='locomotive'] {
+  border-right-width: var(--stroke);
+}
+
+/*
+ * First class is filled. A coach of first class and something else — second class, or a
+ * restaurant — is filled on its first-class half and keeps its label on the other. That half is
+ * the right one unless the adjoining first class is at the start (the left).
+ */
+.coach[data-class='first'] {
+  --edge: var(--v4-ink);
+
+  border-color: var(--v4-ink);
+  background: var(--v4-ink);
+  color: var(--v4-lit);
+}
+
+.coach[data-class='mixed'],
+.coach[data-class='first'][data-features~='dining'] {
+  justify-content: flex-start;
+  padding-left: 6px;
+  /* Over the whole box, border included — tiled from inside it, the fill shows a seam. */
+  background: linear-gradient(90deg, transparent 50%, var(--v4-ink) 50%) border-box;
+  color: var(--v4-ink);
+}
+
+.coach[data-class='mixed'][data-first-class-side='start'],
+.coach[data-class='first'][data-features~='dining'][data-first-class-side='start'] {
+  justify-content: flex-end;
+  padding-left: 0;
+  padding-right: 6px;
+  background: linear-gradient(90deg, var(--v4-ink) 50%, transparent 50%) border-box;
+}
+
+/*
+ * A cab end is cut from the top corner down to 70 % of the height, as the reference displays
+ * draw a control car's front; below that the end stands upright. The cut's edge is the svg line.
+ */
+.coach[data-shape] {
+  position: relative;
+}
+
+.coach[data-shape='cab-start'] {
+  clip-path: polygon(var(--cab) 0, 100% 0, 100% 100%, 0 100%, 0 70%);
+}
+
+.coach[data-shape='cab-end'] {
+  clip-path: polygon(0 0, calc(100% - var(--cab)) 0, 100% 70%, 100% 100%, 0 100%);
+}
+
+/*
+ * The line has to lie exactly on the cut, which is measured from the box's outer edge. An
+ * absolutely placed child is measured from inside the border, so it is moved out by the border —
+ * the top border, and the border of the slanted end — and its height is taken of the whole box,
+ * border included.
+ */
+.edge {
+  position: absolute;
+  top: calc(-1 * var(--stroke));
+  width: var(--cab);
+  height: calc(0.7 * (100% + 2 * var(--stroke)));
+  overflow: visible;
+  fill: none;
+}
+
+.edge[data-edge$='start'] {
+  left: calc(-1 * var(--stroke));
+}
+
+.edge[data-edge$='end'] {
+  right: calc(-1 * var(--stroke));
+}
+
+/* A locomotive is slanted at both ends towards the middle of its height, less far than a cab. */
+.coach[data-shape='locomotive'] {
+  clip-path: polygon(
+    var(--nose) 0,
+    calc(100% - var(--nose)) 0,
+    100% 50%,
+    calc(100% - var(--nose)) 100%,
+    var(--nose) 100%,
+    0 50%
+  );
+}
+
+.edge[data-edge^='nose'] {
+  width: var(--nose);
+  height: calc(100% + 2 * var(--stroke));
+}
+
+.edge polyline {
+  /* The edge's colour is the box outline's; a filled first-class box sets it apart. */
+  stroke: var(--edge, currentColor);
+  stroke-width: calc(2 * var(--stroke));
+  vector-effect: non-scaling-stroke;
+}

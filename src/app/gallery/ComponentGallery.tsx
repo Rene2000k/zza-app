@@ -3,14 +3,12 @@ import {
   Marquee,
   Pictogram,
   Ticker,
-  TrainFormationDisplay,
   formatClockTime,
   formatDelay,
 } from '@/components/zza';
 import styles from './ComponentGallery.module.css';
 import type { ReactNode } from 'react';
 import type { EntryTime } from '@/domain/boardEntry';
-import type { TrainFormation } from '@/domain/formation';
 import type { BoardMessage } from '@/domain/message';
 
 /**
@@ -105,24 +103,6 @@ const messages: readonly BoardMessage[] = [
   { kind: 'info', text: 'Heute ohne Halt in Weinheim' },
 ];
 
-/** Invented, so the gallery shows the block's populated state without any source. */
-const formation: TrainFormation = {
-  coaches: [
-    { number: '11', travelClass: 'first', section: 'A', lengthMetres: 26.4, features: [] },
-    { number: '12', travelClass: 'first', section: 'B', lengthMetres: 26.4, features: [] },
-    { number: '13', travelClass: 'none', section: 'B', lengthMetres: 26.4, features: ['dining'] },
-    { number: '14', travelClass: 'second', section: 'C', lengthMetres: 26.4, features: [] },
-    {
-      number: '15',
-      travelClass: 'second',
-      section: 'D',
-      lengthMetres: 26.4,
-      features: ['bicycles'],
-    },
-  ],
-  accuracy: 'scheduled',
-};
-
 const blocks: readonly BlockSection[] = [
   {
     name: 'FittedText',
@@ -191,23 +171,6 @@ const blocks: readonly BlockSection[] = [
         content: <Ticker messages={[{ kind: 'delayCause', code: '9999' }]} />,
         width: '24em',
         height: '1.4em',
-      },
-    ],
-  },
-  {
-    name: 'TrainFormationDisplay',
-    summary:
-      'Wagenband mit Abschnittsleiste. Ohne Daten der definierte Ruhezustand — das ist der Normalfall, weil keine freie Quelle Wagenreihungen liefert.',
-    samples: [
-      {
-        label: 'keine Daten (Normalfall)',
-        content: <TrainFormationDisplay formation={undefined} />,
-        width: '9em',
-      },
-      {
-        label: 'mit Reihung (erfunden)',
-        content: <TrainFormationDisplay formation={formation} />,
-        width: '9em',
       },
     ],
   },

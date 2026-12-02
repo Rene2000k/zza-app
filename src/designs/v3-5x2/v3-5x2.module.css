@@ -8,7 +8,6 @@
   --v3-unlit: #0b0a45;
   /* Cap height per em of the typeface. Type below is given as cap height (ADR-0010). */
   --v3-cap: 0.711;
-  --zza-formation-stroke: 3px;
 
   position: relative;
   width: 1272px;
@@ -98,15 +97,6 @@
   margin-right: 5.25px;
   font-size: 48px;
   line-height: 1;
-}
-
-.formation {
-  composes: cap7;
-  position: absolute;
-  left: 10.5px;
-  top: 120px;
-  width: 204.75px;
-  height: 72px;
 }
 
 /* Upper module row — modules 2 to 4: running line, via stops, destination. */

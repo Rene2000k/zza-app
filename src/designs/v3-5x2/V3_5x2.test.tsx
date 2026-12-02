@@ -443,9 +443,21 @@ describe('V3 5X2 design', () => {
     expect(screen.queryByText('Fulda')).toBeNull();
   });
 
-  it('leaves the coach area empty without a coach sequence', () => {
-    const container = show(ready({ current: departure({ id: 'x' }) }));
-    expect(container.querySelector('[data-state]')).toBeNull();
+  it('leaves the coach area empty, even with a coach sequence, until V3 has its own strip', () => {
+    const container = show(
+      ready({
+        current: departure({
+          id: 'x',
+          formation: {
+            accuracy: 'scheduled',
+            coaches: [
+              { number: '1', travelClass: 'first', section: 'A', lengthMetres: 26.4, features: [] },
+            ],
+          },
+        }),
+      }),
+    );
+    expect(container.querySelector('[data-coach]')).toBeNull();
   });
 
   it('keeps its label while the first fetch runs, and nothing else', () => {

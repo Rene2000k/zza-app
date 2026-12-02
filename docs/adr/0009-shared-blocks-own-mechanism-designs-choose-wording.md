@@ -1,6 +1,6 @@
 # ADR-0009 — Shared display blocks own mechanism, designs choose what is printed
 
-- **Status:** accepted
+- **Status:** accepted; the coach-strip clause is superseded by [ADR-0019](0019-each-design-owns-its-wagenstandsanzeiger.md)
 - **Deciders:** maintainer
 - **Date:** 2026-09-12
 

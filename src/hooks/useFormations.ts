@@ -19,7 +19,7 @@ const requestFor = (entry: DepartureEntry, station: string): FormationRequest =>
  * Every departure is looked up as a query of its own, so the board never waits for them: it is
  * handed on at once, and an entry gains its Wagenreihung once the provider has answered. Until
  * then, and whenever the provider has none or fails, the entry stays without one — the normal
- * case, which the Wagenstandsanzeiger shows as its idle state.
+ * case, in which a design shows no Wagenstandsanzeiger.
  *
  * A Wagenreihung joins its entry with a Bahnsteigabschnitt on every coach: the source's own
  * where it gives them, the generic-platform fallback's otherwise (see `withSections`).

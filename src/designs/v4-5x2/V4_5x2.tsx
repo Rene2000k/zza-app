@@ -6,7 +6,6 @@ import {
   Marquee,
   Pictogram,
   Ticker,
-  TrainFormationDisplay,
   formatClockTime,
   haltChangePictograms,
 } from '@/components/zza';
@@ -16,6 +15,7 @@ import { displayableMessages } from '@/domain/message';
 import { isSamePlatform } from '@/domain/station';
 import { formatTrainRef } from '@/domain/train';
 import { selectViaStops } from '@/domain/via';
+import { FormationDisplay } from './FormationDisplay';
 import styles from './v4-5x2.module.css';
 import type { BoardEntry, DepartureEntry, TerminatingArrivalEntry } from '@/domain/boardEntry';
 import type { BoardMessage, MessageKind, PlainMessageKind, QualityTopic } from '@/domain/message';
@@ -152,7 +152,7 @@ const Departure = ({
 const Formation = ({ entry }: { readonly entry: BoardEntry }) =>
   entry.formation === undefined ? null : (
     <div className={styles.formationField}>
-      <TrainFormationDisplay formation={entry.formation} coachLabel="number" />
+      <FormationDisplay formation={entry.formation} />
     </div>
   );
 

@@ -4,7 +4,6 @@ import {
   FittedText,
   Pictogram,
   Ticker,
-  TrainFormationDisplay,
   formatClockTime,
   formatDelay,
   haltChangePictograms,
@@ -115,12 +114,7 @@ const MainTrain = ({ entry }: { readonly entry: BoardEntry }) => (
       <FittedText>{trainLabel(entry)}</FittedText>
       <HaltPictograms entry={entry} />
     </div>
-    {/* The real display leaves the area empty without a coach sequence, strip included. */}
-    {entry.formation === undefined ? null : (
-      <div className={styles.formation}>
-        <TrainFormationDisplay formation={entry.formation} />
-      </div>
-    )}
+    {/* No Wagenstandsanzeiger yet: V3 groups its coaches, and that is still to be built. */}
     <div className={styles.via}>
       <FittedText>{viaText(entry)}</FittedText>
     </div>

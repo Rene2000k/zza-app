@@ -14,7 +14,7 @@ _Code_: `formation` (`TrainFormation`)
 
 **Wagenstandsanzeiger**:
 The part of the display that shows a train's Wagenreihung against the Bahnsteigabschnitte.
-_Code_: `formationDisplay` (`TrainFormationDisplay`)
+_Code_: `formationDisplay`
 
 **Bahnsteigabschnitt** (Abschnitt):
 A lettered stretch of a platform (A, B, C, …) that travellers use to find where their coach stops.
