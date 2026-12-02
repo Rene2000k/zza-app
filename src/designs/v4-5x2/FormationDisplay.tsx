@@ -1,56 +1,33 @@
-import { Pictogram } from './Pictogram';
-import styles from './zza.module.css';
+import { Pictogram } from '@/components/zza';
 import { cabEnd, firstClassSide, isPlaced, sectionRuns } from '@/domain/formation';
-import type { Coach, CoachClass, TrainFormation } from '@/domain/formation';
+import styles from './formation-display.module.css';
+import type { Coach, TrainFormation } from '@/domain/formation';
 
-export interface TrainFormationDisplayProps {
-  /** Undefined when no source has the Wagenreihung — the normal case. */
-  readonly formation: TrainFormation | undefined;
-  /**
-   * What each coach box prints: its class ("1", "2", "1/2") or its coach number. The design's
-   * choice — generations of the display differ in it (ADR-0009).
-   */
-  readonly coachLabel?: 'class' | 'number';
+export interface FormationDisplayProps {
+  readonly formation: TrainFormation;
 }
 
 /**
- * Wagenstandsanzeiger: the coaches as equal boxes in a row, Zugspitze first, and above them the
- * letter of each Bahnsteigabschnitt, standing over the coaches that stop in it.
+ * V4's Wagenstandsanzeiger (ADR-0019): every coach as a box of its own, all of equal width,
+ * Zugspitze first, and above them the letter of each Bahnsteigabschnitt, standing over the
+ * coaches that stop in it. A box prints the coach's number; a restaurant coach shows knife and
+ * fork instead, a locomotive or power car nothing.
  *
- * It draws only what the model states: the letters are derived from the coaches, so this block
- * neither knows whether a source or the generic-platform fallback set them nor shows a
- * Bahnsteigabschnitt no coach stands in. Coaches without one are drawn without the letters.
+ * A control car's or power car's cab is drawn as a slanted end at the end it faces, a
+ * locomotive slanted towards the middle at both ends. Which end that is, and where a
+ * part-first-class coach has its first class, is the domain model's to say; this only draws
+ * it. Coaches without a Bahnsteigabschnitt are drawn without the letters. Features are not drawn
+ * yet; they need pictograms, not text.
  *
- * The shape is drawn here — the boxes, a control car's or power car's slanted front at the end
- * its cab faces, a locomotive slanted towards the middle at both ends, and knife and fork in place
- * of a restaurant coach's label. The
- * look is the design's: each coach carries its class (`data-class`) and features
- * (`data-features`) for the design to fill or mark, and a part-first-class coach the end its
- * first-class half is at (`data-first-class-side`), where that can be told. Features are not drawn yet; they need
- * pictograms, not text.
- *
- * Without a formation it shows its defined idle state — an empty coach strip, as real displays
- * do — never an error: the Wagenreihung must not become a hard dependency of the departure
- * display.
+ * The display shows no strip at all without a Wagenreihung, so there is no idle state here.
  */
-export const TrainFormationDisplay = ({
-  formation,
-  coachLabel = 'class',
-}: TrainFormationDisplayProps) => {
-  if (formation === undefined) {
-    return (
-      <div className={styles.formation} data-state="idle" style={{ gridTemplateColumns: '1fr' }}>
-        <span className={styles.coach}>{NO_TEXT}</span>
-      </div>
-    );
-  }
-
+export const FormationDisplay = ({ formation }: FormationDisplayProps) => {
   const { coaches } = formation;
   return (
     <div
       className={styles.formation}
       data-state="formation"
-      style={{ gridTemplateColumns: `repeat(${coaches.length}, var(--zza-formation-coach, 1fr))` }}
+      style={{ gridTemplateColumns: `repeat(${coaches.length}, minmax(0, 61px))` }}
     >
       {isPlaced(formation)
         ? sectionRuns(coaches).map(({ section, start, count }) => (
@@ -75,19 +52,18 @@ export const TrainFormationDisplay = ({
           {edgesOf(shapeOf(coaches, position)).map((edge) => (
             <Edge key={edge} edge={edge} />
           ))}
-          {coachContent(coach, coachLabel)}
+          {coachContent(coach)}
         </span>
       ))}
     </div>
   );
 };
 
-/** What a coach box shows: knife and fork for a restaurant, otherwise the design's label. */
-const coachContent = (coach: Coach, coachLabel: 'class' | 'number') => {
+/** What a coach box shows: knife and fork for a restaurant, otherwise its number. */
+const coachContent = (coach: Coach) => {
   if (coach.features.includes('locomotive') || coach.features.includes('powerCar')) return NO_TEXT;
   if (coach.features.includes('dining')) return <Pictogram id="dining" />;
-  if (coachLabel === 'number') return coach.number ?? NO_TEXT;
-  return classLabels[coach.travelClass];
+  return coach.number ?? NO_TEXT;
 };
 
 /**
@@ -136,11 +112,4 @@ const Edge = ({ edge }: { readonly edge: EdgeId }) => (
 );
 
 /** Keeps an empty box one text line tall without a size literal. */
-const NO_TEXT = ' ';
-
-const classLabels: Record<CoachClass, string> = {
-  first: '1',
-  second: '2',
-  mixed: '1/2',
-  none: NO_TEXT,
-};
+const NO_TEXT = ' ';

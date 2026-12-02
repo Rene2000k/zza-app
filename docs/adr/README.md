@@ -26,6 +26,7 @@ only covers the mechanics.
 | [0016](0016-bahnhoftafel-as-actual-wagenreihung-source.md)         | Tagesaktuelle Wagenreihungen come from the bahnhoftafel.de API                         | accepted |
 | [0017](0017-keyed-sources-go-through-the-vite-proxy.md)            | Sources that need a key go through a proxy in the Vite server                          | accepted |
 | [0018](0018-coaches-in-platform-order-with-direction-of-travel.md) | A Wagenreihung lists its coaches in platform order, with the Fahrtrichtung beside them | accepted |
+| [0019](0019-each-design-owns-its-wagenstandsanzeiger.md)           | Each design owns its Wagenstandsanzeiger; the rules about the train stay shared        | accepted |
 
 Keep this table in sync in the same commit that adds an ADR. Newest entries at the bottom.
 

@@ -2,7 +2,7 @@
  * Wagenreihung: the coach sequence the Wagenstandsanzeiger shows.
  *
  * Wagenreihungen come from a source of their own (ADR-0015). Without one the formation is
- * absent, and the display shows its defined idle state.
+ * absent, and the display leaves the Wagenstandsanzeiger empty.
  */
 
 export type CoachClass = 'first' | 'second' | 'mixed' | 'none';

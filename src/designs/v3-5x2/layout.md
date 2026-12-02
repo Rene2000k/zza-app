@@ -26,16 +26,16 @@ one y 225–417. The resulting ratio of 3.05 : 1 is within 1 % of the original's
 
 Upper module row, in dots from the top:
 
-| Module | y     | Field                                                    |
-| ------ | ----- | -------------------------------------------------------- |
-| 1      | 0–23  | departure time                                           |
-| 1      | 24–39 | train; halt boxes H+ / H− right-aligned, see below       |
-| 1      | 40–63 | platform sections and coach strip, only with a formation |
-| 2–4    | 0–15  | running line for the main train                          |
-| 2–4    | 16–31 | via stops                                                |
-| 2–4    | 32–63 | destination, or origin for a train ending here           |
-| 5      | 0–47  | platform                                                 |
-| 5      | 48–63 | platform section — no data source yet, left empty        |
+| Module | y     | Field                                                   |
+| ------ | ----- | ------------------------------------------------------- |
+| 1      | 0–23  | departure time                                          |
+| 1      | 24–39 | train; halt boxes H+ / H− right-aligned, see below      |
+| 1      | 40–63 | platform sections and coach strip — not yet implemented |
+| 2–4    | 0–15  | running line for the main train                         |
+| 2–4    | 16–31 | via stops                                               |
+| 2–4    | 32–63 | destination, or origin for a train ending here          |
+| 5      | 0–47  | platform                                                |
+| 5      | 48–63 | platform section — no data source yet, left empty       |
 
 Lower module row:
 
@@ -49,6 +49,10 @@ Lower module row:
 
 There is no footer line: on the real display the bottom band belongs to the second following
 train. Inverted fields are 16 dots tall and sit vertically centred in the 24-dot rows.
+
+**The coach strip** stays empty for now, even with a Wagenreihung. V3 has no room to show every
+coach on its own and groups them, and a box prints the class instead of the coach number; this
+design's own Wagenstandsanzeiger is still to be built (ADR-0019).
 
 **A coupled train that is split ahead** (ADR-0014) takes the lower module row for its second part
 instead: modules 1–4 repeat the upper row's bands — time, train, platform sections, running line,
