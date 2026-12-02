@@ -63,6 +63,18 @@ describe('quick switch', () => {
     });
   });
 
+  it('switches the Wagenreihung source like the other fields', () => {
+    const { navigate } = setup();
+    openPanel();
+    expect(screen.getByLabelText<HTMLSelectElement>('Wagenreihung').value).toBe('none');
+    fireEvent.change(screen.getByLabelText('Wagenreihung'), {
+      target: { value: 'fernbahn-local' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Wechseln' }));
+    const result = parseConfig(navigate.mock.calls[0]?.[0] ?? '');
+    expect(result.ok && result.config.formationProvider).toBe('fernbahn-local');
+  });
+
   it('switches to the whole station when the platform is cleared', () => {
     const { navigate } = setup();
     openPanel();

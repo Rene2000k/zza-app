@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { parseConfig } from '../config';
+import { formationProviderIds } from '@/providers/formationRegistry';
 import { Setup } from './Setup';
 
 const openSetup = (search: string) => {
@@ -77,6 +78,28 @@ describe('setup page', () => {
   it('says so when no station is known under the number', async () => {
     openSetup('?station=1234567&provider=mock');
     expect(await screen.findByText(/kein Bahnhof bekannt/)).toBeDefined();
+  });
+
+  it('offers every Wagenreihung source, starting from none', () => {
+    openSetup('?station=8000105&provider=mock');
+    const select = screen.getByLabelText<HTMLSelectElement>('Wagenreihung');
+    expect([...select.options].map((option) => option.value)).toEqual(formationProviderIds());
+    expect(select.value).toBe('none');
+    expect(linkValue()).toContain('formationProvider=none');
+  });
+
+  it('puts the chosen Wagenreihung source into the link', () => {
+    openSetup('?station=8000105&provider=mock');
+    fireEvent.change(screen.getByLabelText('Wagenreihung'), {
+      target: { value: 'fernbahn-local' },
+    });
+    const result = parseConfig(new URL(linkValue()).search);
+    expect(result.ok && result.config.formationProvider).toBe('fernbahn-local');
+  });
+
+  it('starts from the Wagenreihung source it was opened with', () => {
+    openSetup('?station=8000105&provider=mock&formationProvider=fernbahn-local');
+    expect(screen.getByLabelText<HTMLSelectElement>('Wagenreihung').value).toBe('fernbahn-local');
   });
 
   it('keeps the path the page is served under', () => {

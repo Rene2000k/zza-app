@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { parseConfig, toSearch } from '../config';
 import { setupHref } from '../links';
 import { ConfigFields } from '../setup/ConfigFields';
-import { fieldParams } from '../setup/configFieldValues';
+import { FIELD_KEYS, fieldParams, fieldValuesOf } from '../setup/configFieldValues';
 import styles from './QuickSwitch.module.css';
 import type { DisplayConfig } from '../config';
 import type { ConfigFieldValues } from '../setup/configFieldValues';
@@ -57,12 +57,7 @@ const QuickSwitchPanel = ({
   navigate,
   onClose,
 }: Required<QuickSwitchProps> & { readonly onClose: () => void }) => {
-  const [fields, setFields] = useState<ConfigFieldValues>({
-    station: config.station,
-    platform: config.platform ?? '',
-    design: config.design,
-    provider: config.provider,
-  });
+  const [fields, setFields] = useState<ConfigFieldValues>(() => fieldValuesOf(config));
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -73,7 +68,7 @@ const QuickSwitchPanel = ({
   }, [onClose]);
 
   const params = new URLSearchParams(toSearch(config));
-  for (const key of ['station', 'platform', 'design', 'provider']) params.delete(key);
+  for (const key of FIELD_KEYS) params.delete(key);
   for (const [key, value] of Object.entries(fieldParams(fields))) params.set(key, value);
   const result = parseConfig(params.toString());
   const next = result.ok ? toSearch(result.config) : undefined;

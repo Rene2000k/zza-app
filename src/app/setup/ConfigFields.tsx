@@ -1,6 +1,7 @@
 import { designIds, findDesign } from '@/designs/registry';
 import { useStationLookup } from '@/hooks/useStationLookup';
 import { createProvider, providerIds } from '@/providers/departureRegistry';
+import { createFormationProvider, formationProviderIds } from '@/providers/formationRegistry';
 import styles from './ConfigFields.module.css';
 import type { ConfigFieldValues } from './configFieldValues';
 import type { StationLookup } from '@/hooks/useStationLookup';
@@ -15,10 +16,15 @@ export interface ConfigFieldsProps {
 }
 
 const providers = providerIds().map((id) => ({ id, name: createProvider(id).name }));
+const formationProviders = formationProviderIds().map((id) => ({
+  id,
+  name: createFormationProvider(id).name,
+}));
 
 /**
- * Station, platform, design and source, shared by the setup page and the display's quick
- * switch. Renders label/field pairs without a wrapper, so the caller's grid lays them out.
+ * Station, platform, design, departure source and Wagenreihung source, shared by the setup
+ * page and the display's quick switch. Renders label/field pairs without a wrapper, so the
+ * caller's grid lays them out.
  *
  * The EVA number is confirmed by the station's name as the selected source knows it, and
  * that station's platforms are offered for the platform field.
@@ -89,21 +95,45 @@ export const ConfigFields = ({
         ) : null}
       </div>
 
-      <label htmlFor={`${idPrefix}-provider`}>Datenquelle</label>
-      <select
+      <SourceSelect
         id={`${idPrefix}-provider`}
+        label="Datenquelle"
+        sources={providers}
         value={values.provider}
-        onChange={(event) => set('provider')(event.target.value)}
-      >
-        {providers.map(({ id, name }) => (
-          <option key={id} value={id}>
-            {name}
-          </option>
-        ))}
-      </select>
+        onChange={set('provider')}
+      />
+      <SourceSelect
+        id={`${idPrefix}-formation-provider`}
+        label="Wagenreihung"
+        sources={formationProviders}
+        value={values.formationProvider}
+        onChange={set('formationProvider')}
+      />
     </>
   );
 };
+
+interface SourceSelectProps {
+  readonly id: string;
+  readonly label: string;
+  readonly sources: readonly { readonly id: string; readonly name: string }[];
+  readonly value: string;
+  readonly onChange: (value: string) => void;
+}
+
+/** A source picked from its registry by name; the departure and the Wagenreihung source alike. */
+const SourceSelect = ({ id, label, sources, value, onChange }: SourceSelectProps) => (
+  <>
+    <label htmlFor={id}>{label}</label>
+    <select id={id} value={value} onChange={(event) => onChange(event.target.value)}>
+      {sources.map((source) => (
+        <option key={source.id} value={source.id}>
+          {source.name}
+        </option>
+      ))}
+    </select>
+  </>
+);
 
 const stationHint = ({ station, isLoading, error }: StationLookup) => {
   if (isLoading) return 'Suche …';
