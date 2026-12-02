@@ -49,6 +49,10 @@
   list-style: none;
 }
 
+.empty {
+  margin: 0;
+}
+
 .info {
   color: #9a9aa6;
 }

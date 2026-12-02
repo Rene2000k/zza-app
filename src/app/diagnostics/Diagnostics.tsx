@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { matchQuery, useQueryClient } from '@tanstack/react-query';
 import { DiagnosticsContext } from './DiagnosticsContext';
+import { describeConfig } from '../config';
 import { createDiagnosticsLog } from './diagnosticsLog';
 import type { DiagnosticsLog } from './diagnosticsLog';
 import type { DisplayConfig } from '../config';
@@ -49,12 +50,3 @@ export const Diagnostics = ({ config, log: given, children }: DiagnosticsProps) 
 
   return <DiagnosticsContext.Provider value={log}>{children}</DiagnosticsContext.Provider>;
 };
-
-const describeConfig = (config: DisplayConfig): string =>
-  [
-    `Bahnhof ${config.station}`,
-    config.platform === undefined ? 'alle Gleise' : `Gleis ${config.platform}`,
-    `Design ${config.design}`,
-    `Quelle ${config.provider}`,
-    `alle ${config.refreshSeconds} s`,
-  ].join(', ');
