@@ -41,3 +41,26 @@ _Code_: `scheduled` (as the formation's accuracy)
 **Tagesaktuelle Wagenreihung**:
 The Wagenreihung of the train actually running today.
 _Code_: `actual` (as the formation's accuracy)
+
+## What a display says about a train
+
+**Meldung**:
+A text the data source delivers about a train, such as a delay cause, a disruption report or a
+quality message about the train itself.
+_Code_: `message` (`BoardMessage`)
+
+**Qualitätsmeldung**:
+A Meldung from the source about the train's own quality: its coach order, missing coaches,
+bicycles, catering, accessibility, occupancy, a bus replacing it.
+_Code_: `QualityMessage`
+
+**Hinweis**:
+A statement a display derives from the train's own state rather than receiving it from the source:
+it is cancelled, it is a replacement, it splits at a stop, it leaves from another platform today, its
+route differs from the timetable.
+_Code_: `notice` (`TrainNotices`)
+
+**Laufzeile**:
+The field of a display in which Meldungen and Hinweise run as scrolling text, one after another.
+The scrolling itself is the Laufschrift mechanism the field uses.
+_Code_: `runningLine`
