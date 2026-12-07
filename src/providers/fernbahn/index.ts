@@ -35,9 +35,13 @@ export const createLocalFernbahnProvider = (): FormationProvider => {
     getFormation: async (request) => {
       const entry = variantFor(request, await load());
       if (entry === undefined) return null;
-      const coaches =
-        frontOf(entry, request) === 'last' ? entry.coaches.toReversed() : entry.coaches;
-      return { coaches, accuracy: 'scheduled' };
+      const trainFront = frontOf(entry, request);
+      const coaches = trainFront === 'last' ? entry.coaches.toReversed() : entry.coaches;
+      return {
+        coaches,
+        accuracy: 'scheduled',
+        ...(trainFront === undefined ? {} : { directionOfTravel: 'start' }),
+      };
     },
   };
 };

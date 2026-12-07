@@ -41,7 +41,7 @@ describe('V4 FormationDisplay', () => {
     expect([span('B'), span('C'), span('D')]).toEqual(['span 2', 'span 1', 'span 2']);
   });
 
-  it('gives every coach one box, Zugspitze first, with its Bahnsteigabschnitt', () => {
+  it('gives every coach one box, in platform order, with its Bahnsteigabschnitt', () => {
     const container = show(formation.coaches);
     expect(
       boxes(container).map((element) => [
@@ -150,6 +150,29 @@ describe('V4 FormationDisplay', () => {
     expect(
       boxes(container).map((element) => element.getAttribute('data-first-class-side')),
     ).toEqual([null, 'start', null, null]);
+  });
+
+  it('draws a train whose Zugspitze points away from A as it comes, A first', () => {
+    const container = render(
+      <FormationDisplay
+        formation={{
+          coaches: [
+            coach('15', 'A', { features: ['controlCar'] }),
+            coach('14', 'A'),
+            coach('13', 'B', { travelClass: 'mixed' }),
+            coach('12', 'B', { travelClass: 'first' }),
+            coach('11', 'C', { travelClass: 'first', features: ['controlCar'] }),
+          ],
+          accuracy: 'actual',
+          directionOfTravel: 'end',
+        }}
+      />,
+    ).container;
+    const attr = (name: string) => boxes(container).map((element) => element.getAttribute(name));
+
+    expect(attr('data-section')).toEqual(['A', 'A', 'B', 'B', 'C']);
+    expect(attr('data-shape')).toEqual(['cab-start', null, null, null, 'cab-end']);
+    expect(attr('data-first-class-side')).toEqual([null, null, 'end', null, null]);
   });
 
   it('draws coaches without a Bahnsteigabschnitt without the letters', () => {

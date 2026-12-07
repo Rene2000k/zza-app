@@ -9,9 +9,9 @@ export interface FormationDisplayProps {
 
 /**
  * V4's Wagenstandsanzeiger (ADR-0019): every coach as a box of its own, all of equal width,
- * Zugspitze first, and above them the letter of each Bahnsteigabschnitt, standing over the
- * coaches that stop in it. A box prints the coach's number; a restaurant coach shows knife and
- * fork instead, a locomotive or power car nothing.
+ * in platform order from the end of Abschnitt A, and above them the letter of each
+ * Bahnsteigabschnitt, standing over the coaches that stop in it. A box prints the coach's
+ * number; a restaurant coach shows knife and fork instead, a locomotive or power car nothing.
  *
  * A control car's or power car's cab is drawn as a slanted end at the end it faces, a
  * locomotive slanted towards the middle at both ends. Which end that is, and where a

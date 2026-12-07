@@ -186,6 +186,24 @@ describe('useFormations', () => {
       };
       expect(await sectionsFor(partly)).toEqual(['C', 'C', 'D', 'D']);
     });
+
+    it('keeps the Fahrtrichtung the provider gave, and adds none', async () => {
+      const directionFor = async (formation: TrainFormation) => {
+        const provider: FormationProvider = {
+          id: `direction-${formation.directionOfTravel ?? 'none'}`,
+          name: 'Answers',
+          getFormation: (request) => Promise.resolve(isIce571(request) ? formation : null),
+        };
+        const { result } = renderFormations(provider);
+        await waitFor(() => expect(formationOf(result.current, 'mock-ice-571')).toBeDefined());
+        return formationOf(result.current, 'mock-ice-571')?.directionOfTravel;
+      };
+
+      expect(await directionFor({ ...unplaced(4, 26.4), directionOfTravel: 'start' })).toBe(
+        'start',
+      );
+      expect(await directionFor(unplaced(4, 26.4))).toBeUndefined();
+    });
   });
 
   it('passes a Wagenreihung with a Bahnsteigabschnitt on every coach unchanged', async () => {

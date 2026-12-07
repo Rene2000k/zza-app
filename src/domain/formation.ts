@@ -35,10 +35,15 @@ export type CoachFeature =
   | 'controlCar';
 
 export interface TrainFormation {
-  /** Coaches in the order they stand at the platform, Zugspitze first. */
+  /** Coaches in platform order, from the end of Abschnitt A (ADR-0018). */
   readonly coaches: readonly Coach[];
   /** Whether the data describes today's train or only the timetabled formation. */
   readonly accuracy: 'actual' | 'scheduled';
+  /**
+   * Which end of the platform the Zugspitze points to: `start` for the end of Abschnitt A,
+   * `end` for the other one. Absent when the source does not know.
+   */
+  readonly directionOfTravel?: 'start' | 'end';
 }
 
 /** Whether every coach has a Bahnsteigabschnitt, so the train stands against the ruler. */
