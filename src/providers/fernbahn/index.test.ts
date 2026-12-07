@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createLocalFernbahnProvider } from './index';
 import type { FormationRequest } from '@/providers/types';
+import type { TrainFormation } from '@/domain/formation';
 
 /**
  * Through the provider's public interface: a directory page in, a Wagenreihung or none out. The
@@ -46,6 +47,7 @@ describe('createLocalFernbahnProvider', () => {
       { number: '4', travelClass: 'mixed' },
       { number: '5', travelClass: 'first' },
     ]);
+    expect(formation?.directionOfTravel).toBe('start');
   });
 
   it('gives the coaches the average coach length of their train type', async () => {
@@ -457,15 +459,21 @@ describe('createLocalFernbahnProvider — orienting at the Richtungswechsel', ()
     ),
   });
 
-  /** The coach numbers, Zugspitze first, of the train departing `station` towards `route`. */
-  const coachesFrom = async (station: string, route: readonly string[]) => {
-    const formation = await createLocalFernbahnProvider().getFormation({
+  const createFormation = async (
+    station: string,
+    route: readonly string[],
+  ): Promise<TrainFormation | null> =>
+    await createLocalFernbahnProvider().getFormation({
       train: { category: 'ICE', number: '700' },
       plannedDeparture: new Date('2026-03-11T10:00:00+01:00'),
       station,
       origin: 'Musterstadt Hbf',
       route,
     });
+
+  /** The coach numbers, section A first, of the train departing `station` towards `route`. */
+  const coachesFrom = async (station: string, route: readonly string[]) => {
+    const formation = await createFormation(station, route);
     return formation?.coaches.map((coach) => coach.number) ?? null;
   };
 
@@ -512,7 +520,9 @@ describe('createLocalFernbahnProvider — orienting at the Richtungswechsel', ()
   it('keeps the directory order when the remaining route matches no segment', async () => {
     serve(reversing);
 
-    expect(await coachesFrom('Vorort', ['Anderswo', 'Fernhafen'])).toEqual(['1', '2', '3']);
+    const formation = await createFormation('Vorort', ['Anderswo', 'Fernhafen']);
+    expect(formation?.directionOfTravel).toBeUndefined();
+    expect(formation?.coaches.map((coach) => coach.number)).toEqual(['1', '2', '3']);
   });
 
   it('keeps the directory order when the direction block is missing or unreadable', async () => {
@@ -520,9 +530,13 @@ describe('createLocalFernbahnProvider — orienting at the Richtungswechsel', ()
       variant({ coach: '1', coaches: ['1', '2'], directions });
 
     serve(withDirections(''));
-    expect(await coachesFrom('Vorort', ['Beispielburg'])).toEqual(['1', '2']);
+    let formation = await createFormation('Vorort', ['Beispielburg']);
+    expect(formation?.directionOfTravel).toBeUndefined();
+    expect(formation?.coaches.map((coach) => coach.number)).toEqual(['1', '2']);
 
     serve(withDirections(direction('Musterstadt Hbf &ndash; Beispielburg')));
-    expect(await coachesFrom('Vorort', ['Beispielburg'])).toEqual(['1', '2']);
+    formation = await createFormation('Vorort', ['Beispielburg']);
+    expect(formation?.directionOfTravel).toBeUndefined();
+    expect(formation?.coaches.map((coach) => coach.number)).toEqual(['1', '2']);
   });
 });
