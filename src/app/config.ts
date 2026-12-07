@@ -109,6 +109,17 @@ export const parseConfig = (search: string): ConfigResult => {
   return problems.length > 0 ? { ok: false, problems } : { ok: true, config: parsed.data };
 };
 
+/** A configuration in one line of the display's language, for the diagnostics. */
+export const describeConfig = (config: DisplayConfig): string =>
+  [
+    `Bahnhof ${config.station}`,
+    config.platform === undefined ? 'alle Gleise' : `Gleis ${config.platform}`,
+    `Design ${config.design}`,
+    `Quelle ${config.provider}`,
+    `Wagenreihung ${config.formationProvider}`,
+    `alle ${config.refreshSeconds} s`,
+  ].join(', ');
+
 /** Render a configuration back into a query string, for share links. */
 export const toSearch = (config: DisplayConfig): string => {
   const params = new URLSearchParams();

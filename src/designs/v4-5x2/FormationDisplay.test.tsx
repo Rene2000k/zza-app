@@ -57,6 +57,14 @@ describe('V4 FormationDisplay', () => {
     ]);
   });
 
+  it('does not mark a planmäßige Wagenreihung, as the real display does not', () => {
+    const scheduled = render(<FormationDisplay formation={formation} />).container;
+    const actual = render(
+      <FormationDisplay formation={{ ...formation, accuracy: 'actual' }} />,
+    ).container;
+    expect(scheduled.innerHTML).toBe(actual.innerHTML);
+  });
+
   it('labels each coach with its number', () => {
     const container = show(formation.coaches);
     expect(boxes(container).map((element) => element.textContent)).toEqual([

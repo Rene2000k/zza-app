@@ -2,13 +2,21 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useDiagnosticsLog } from './DiagnosticsContext';
 import styles from './DiagnosticsOverlay.module.css';
 import { formatDuration } from './diagnosticsLog';
+import { describeConfig } from '../config';
 import { isShortcut } from '../shortcuts';
+import { formatTrainRef } from '@/domain/train';
 import type { DiagnosticsLog, DiagnosticsSnapshot } from './diagnosticsLog';
 import type { DisplayConfig } from '../config';
+import type { TrainFormation } from '@/domain/formation';
 import type { ZzaBoardViewModel } from '@/hooks/useZzaBoard';
 
 /** Entries shown, newest first; the rest stays in memory and on the console. */
 const SHOWN_ENTRIES = 50;
+
+const accuracyLabel: Record<TrainFormation['accuracy'], string> = {
+  scheduled: 'planmäßig',
+  actual: 'tagesaktuell',
+};
 
 /** The key that shows and hides the view — "d" for diagnostics. */
 const isDiagnosticsKey = (event: KeyboardEvent): boolean => isShortcut(event, 'd');
@@ -49,6 +57,14 @@ const OverlayContent = ({
   board,
 }: DiagnosticsOverlayProps & { readonly log: DiagnosticsLog }) => {
   const snapshot = useSyncExternalStore(log.subscribe, log.getSnapshot);
+  // The display never says whether a Wagenreihung is planmäßig — real displays do not — so
+  // this is the one place it can be read.
+  const formations =
+    board.state === 'ready'
+      ? board.entries.flatMap(({ id, train, formation }) =>
+          formation === undefined ? [] : [{ id, train, accuracy: formation.accuracy }],
+        )
+      : [];
 
   return (
     <aside
@@ -60,10 +76,7 @@ const OverlayContent = ({
       <h2>Diagnose</h2>
       <dl className={styles.facts}>
         <dt>Konfiguration</dt>
-        <dd>
-          {config.provider} · Bahnhof {config.station} · Gleis {config.platform ?? 'alle'} ·{' '}
-          {config.design} · alle {config.refreshSeconds} s
-        </dd>
+        <dd>{describeConfig(config)}</dd>
         <dt>Läuft seit</dt>
         <dd>{formatTime(snapshot.startedAt)}</dd>
         <dt>Letzter Abruf ok</dt>
@@ -90,6 +103,19 @@ const OverlayContent = ({
           ? JSON.stringify(board.current, null, 2)
           : '—'}
       </pre>
+
+      <h3>Wagenreihungen</h3>
+      {formations.length > 0 ? (
+        <ul className={styles.entries} aria-label="Wagenreihungen">
+          {formations.map(({ id, train, accuracy }) => (
+            <li key={id}>
+              {formatTrainRef(train)} · {accuracyLabel[accuracy]}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className={styles.empty}>keine</p>
+      )}
 
       <h3>Ereignisse</h3>
       <ol className={styles.entries}>
