@@ -141,7 +141,15 @@ const formationText = (formation: TrainFormation | undefined): string => {
       .join(' ');
     return section === undefined ? numbers : `${section}: ${numbers}`;
   });
-  return `${runs.join(' | ')} (${formation.accuracy === 'actual' ? 'IST' : 'PLAN'})`;
+
+  let direction = '';
+  if (formation.directionOfTravel === 'start') {
+    direction = ' (←)';
+  } else if (formation.directionOfTravel === 'end') {
+    direction = ' (→)';
+  }
+
+  return `${runs.join(' | ')} (${formation.accuracy === 'actual' ? 'IST' : 'PLAN'})${direction}`;
 };
 
 /** What the rotating panel cycles through: the via stops, the route changes, then each message. */

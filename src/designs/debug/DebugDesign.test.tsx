@@ -53,10 +53,11 @@ describe('debug design', () => {
       formation: {
         coaches: [coach('11', 'B'), coach('12', 'B'), coach(undefined, 'C'), coach('14', 'D')],
         accuracy: 'actual',
+        directionOfTravel: 'start',
       },
     });
     render(<DebugDesign board={ready({ current, entries: [current] })} />);
-    expect(screen.getByText('B: 11 12 | C: · | D: 14 (IST)')).toBeDefined();
+    expect(screen.getByText('B: 11 12 | C: · | D: 14 (IST) (←)')).toBeDefined();
   });
 
   it('lists coaches without a Bahnsteigabschnitt without letters', () => {
