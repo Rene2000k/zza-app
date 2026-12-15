@@ -14,7 +14,11 @@ export type PictogramId =
   /** An S-Bahn, before the line's name. */
   | 'sBahn'
   /** A restaurant coach, in its box of the coach strip. */
-  | 'dining';
+  | 'dining'
+  /** The direction of travel beside the coach strip, for a train leaving to the left. */
+  | 'travelLeft'
+  /** The direction of travel beside the coach strip, for a train leaving to the right. */
+  | 'travelRight';
 
 export interface PictogramProps {
   readonly id: PictogramId;
@@ -133,6 +137,14 @@ const FORK = [
 const KNIFE = 'M6 0C8.4 0.8 9.4 3 9.4 6V9H7.2V16H6Z';
 const CUTLERY = [...FORK, KNIFE].join('');
 
+/**
+ * The arrow beside the coach strip: an open head at 45° and a shaft as long as the head is
+ * tall, in the stroke of the switch. Head and shaft are one outline, so nothing overlaps. The
+ * right-pointing arrow is the same outline mirrored.
+ */
+const ARROW_LEFT = 'M0 6L6 0H8.2L3 5.2H15V6.8H3L8.2 12H6Z';
+const ARROW_RIGHT = 'M15 6L9 0H6.8L12 5.2H0V6.8H12L6.8 12H9Z';
+
 const drawings: Record<PictogramId, Drawing> = {
   haltPlus: {
     label: 'Zusätzlicher Halt',
@@ -181,5 +193,17 @@ const drawings: Record<PictogramId, Drawing> = {
     width: 9.4,
     height: 16,
     path: CUTLERY,
+  },
+  travelLeft: {
+    label: 'Fahrtrichtung links',
+    width: 15,
+    height: 12,
+    path: ARROW_LEFT,
+  },
+  travelRight: {
+    label: 'Fahrtrichtung rechts',
+    width: 15,
+    height: 12,
+    path: ARROW_RIGHT,
   },
 };

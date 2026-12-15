@@ -149,6 +149,8 @@ const blocks: readonly BlockSection[] = [
         ),
       },
       { label: 'invertiert', content: <Pictogram id="haltPlus" />, invert: true },
+      { label: 'travelLeft', content: <Pictogram id="travelLeft" /> },
+      { label: 'travelRight', content: <Pictogram id="travelRight" /> },
     ],
   },
   {

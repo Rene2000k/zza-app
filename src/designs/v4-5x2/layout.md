@@ -64,7 +64,8 @@ knife and fork on the left. A control car's cab end is cut from the top corner, 
 car (Triebkopf, as on ICE 1, ICE 2 and TGV) is drawn the same way, without a number (photograph
 of ICE 786 to Hamburg-Altona). A locomotive is a closed box without a label, slanted towards the middle of its height at both ends
 (photograph of RE 6 to Hamburg-Altona, slant about a fifth of the box height: 8 canvas px). The
-photograph also shows an arrow for the direction of travel left of the strip, not drawn yet.
+photograph also shows an arrow for the direction of travel left of the strip, at the Zugspitze; it is
+set one box gap (5 canvas px) beside the leading coach and does not move the centred strip.
 
 **A coupled train that is split ahead** (ADR-0014) puts its second part into the lower module
 row: its train on the left, its via stops in the text column at y 193, its destination below

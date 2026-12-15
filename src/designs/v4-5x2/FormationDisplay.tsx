@@ -19,6 +19,9 @@ export interface FormationDisplayProps {
  * it. Coaches without a Bahnsteigabschnitt are drawn without the letters. Features are not drawn
  * yet; they need pictograms, not text.
  *
+ * Where the direction of travel is known, an arrow stands beside the leading coach, pointing
+ * away from the train: before the first coach or behind the last. It does not move the strip.
+ *
  * The display shows no strip at all without a Wagenreihung, so there is no idle state here.
  */
 export const FormationDisplay = ({ formation }: FormationDisplayProps) => {
@@ -55,6 +58,11 @@ export const FormationDisplay = ({ formation }: FormationDisplayProps) => {
           {coachContent(coach)}
         </span>
       ))}
+      {formation.directionOfTravel === undefined ? null : (
+        <span className={styles.arrow} data-direction={formation.directionOfTravel}>
+          <Pictogram id={formation.directionOfTravel === 'start' ? 'travelLeft' : 'travelRight'} />
+        </span>
+      )}
     </div>
   );
 };

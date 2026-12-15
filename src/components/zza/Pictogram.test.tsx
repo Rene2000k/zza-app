@@ -14,8 +14,12 @@ describe('Pictogram', () => {
         <Pictogram id="train" />
         <Pictogram id="sBahn" />
         <Pictogram id="dining" />
+        <Pictogram id="travelLeft" />
+        <Pictogram id="travelRight" />
       </>,
     );
+    expect(screen.getByRole('img', { name: 'Fahrtrichtung links' })).toBeDefined();
+    expect(screen.getByRole('img', { name: 'Fahrtrichtung rechts' })).toBeDefined();
     expect(screen.getByRole('img', { name: 'Restaurant' })).toBeDefined();
     expect(screen.getByRole('img', { name: 'Uhrzeit' })).toBeDefined();
     expect(screen.getByRole('img', { name: 'Zug' })).toBeDefined();

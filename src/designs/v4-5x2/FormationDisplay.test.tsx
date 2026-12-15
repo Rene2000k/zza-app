@@ -152,6 +152,25 @@ describe('V4 FormationDisplay', () => {
     ).toEqual([null, 'start', null, null]);
   });
 
+  it('puts an arrow for the direction of travel beside the leading coach', () => {
+    const arrowOf = (directionOfTravel: 'start' | 'end') => {
+      const { container } = render(
+        <FormationDisplay formation={{ ...formation, directionOfTravel }} />,
+      );
+      const arrow = container.querySelector('[data-direction]');
+      return [
+        arrow?.getAttribute('data-direction'),
+        arrow?.querySelector('[role="img"]')?.getAttribute('aria-label'),
+      ];
+    };
+    expect(arrowOf('start')).toEqual(['start', 'Fahrtrichtung links']);
+    expect(arrowOf('end')).toEqual(['end', 'Fahrtrichtung rechts']);
+  });
+
+  it('draws no arrow where the direction of travel is not known', () => {
+    expect(show(formation.coaches).querySelector('[data-direction]')).toBeNull();
+  });
+
   it('draws a train whose Zugspitze points away from A as it comes, A first', () => {
     const container = render(
       <FormationDisplay
