@@ -37,13 +37,13 @@ describe('diagnostics recording', () => {
   it('records board polls, but not other queries', async () => {
     const { client, log } = setup();
 
-    await act(() => client.fetchQuery({ queryKey: ['board', 'x'], queryFn: () => 1 }));
+    await act(() => client.query({ queryKey: ['board', 'x'], queryFn: () => 1 }));
     await act(() =>
       client
-        .fetchQuery({ queryKey: ['board', 'y'], queryFn: () => Promise.reject(new Error('503')) })
+        .query({ queryKey: ['board', 'y'], queryFn: () => Promise.reject(new Error('503')) })
         .catch(() => undefined),
     );
-    await act(() => client.fetchQuery({ queryKey: ['station', 'x'], queryFn: () => 1 }));
+    await act(() => client.query({ queryKey: ['station', 'x'], queryFn: () => 1 }));
 
     expect(log.getSnapshot()).toMatchObject({ successes: 1, failures: 1 });
   });
