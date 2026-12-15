@@ -8,6 +8,8 @@ import type { ReactNode } from 'react';
 import type { StationBoard } from '@/domain/board';
 import type { TrainFormation } from '@/domain/formation';
 import type { FormationProvider, FormationRequest } from '@/providers/types';
+import { ClockContext } from '@/app/ClockContext';
+import { fixedClock } from '@/platform/clock';
 
 const reference = new Date('2026-09-09T08:00:00+02:00');
 
@@ -67,18 +69,53 @@ describe('useFormations', () => {
     expect(formationOf(result.current, 'mock-re-4168')).toBeUndefined();
   });
 
-  it('asks with the train, its planned departure, the station, origin and remaining route', async () => {
+  it('asks again for a train whose platform changes on the board', async () => {
     const { provider, getFormation } = fakeProvider();
-    renderFormations(provider);
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+    const { rerender } = renderHook(
+      ({ input }: { input: StationBoard }) => useFormations(provider, input, 30),
+      { wrapper, initialProps: { input: board } },
+    );
+    const platforms = () => getFormation.mock.calls.map(([request]) => request.train.actualPlatform);
+
+    await waitFor(() => expect(platforms()).toContain('9'));
+
+    const moved: StationBoard = {
+      ...board,
+      entries: board.entries.map((entry) =>
+        entry.id === 'mock-ice-571'
+          ? { ...entry, platform: { ...entry.platform, actual: '12' } }
+          : entry,
+      ),
+    };
+    rerender({ input: moved });
+
+    await waitFor(() => expect(platforms()).toContain('12'));
+  });
+
+  it('asks with the train, its planned departure, the station, origin, remaining route and clock instant', async () => {
+    const { provider, getFormation } = fakeProvider();
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const clock = fixedClock(new Date('2026-09-10T08:00:00Z'));
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <ClockContext.Provider value={clock}>
+        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      </ClockContext.Provider>
+    );
+    renderHook(() => useFormations(provider, board, 30), { wrapper });
 
     await waitFor(() =>
       expect(getFormation).toHaveBeenCalledWith(
         {
-          train: { category: 'ICE', number: '571' },
+          train: { category: 'ICE', number: '571', actualPlatform: '9' },
           plannedDeparture: new Date('2026-09-09T06:04:00Z'),
-          station: 'Frankfurt(Main)Hbf',
+          station: { evaNumber: '8000105', name: 'Frankfurt(Main)Hbf' },
           origin: 'Hamburg-Altona',
           route: ['Frankfurt(M) Flughafen Fernbf', 'Mannheim Hbf', 'Stuttgart Hbf'],
+          now: clock.now(),
         },
         expect.anything(),
       ),

@@ -50,19 +50,26 @@ export interface FormationProvider {
  * can run in several variants by period and starting station, so the request carries the
  * route as well as the number and the date.
  *
- * Stations are given by name: departure sources commonly report routes without EVA numbers,
+ * Route stations are given by name only: departure sources commonly report routes without EVA numbers,
  * so a name is what every stop can be matched by.
  */
 export interface FormationRequest {
-  readonly train: { readonly category: string; readonly number: string };
+  /** The train number and category, and the platform it actually leaves from */
+  readonly train: {
+    readonly category: string;
+    readonly number: string;
+    readonly actualPlatform: string | undefined;
+  };
   /** Planned departure from the current station. */
   readonly plannedDeparture: Date;
-  /** Name of the station the train departs from. */
-  readonly station: string;
+  /** The station the train departs from. */
+  readonly station: { readonly evaNumber: string; readonly name: string };
   /** Name of the station the train started from, when known. */
   readonly origin?: string;
   /** Names of all remaining stops after the current station, in travel order, destination last. */
   readonly route: readonly string[];
+  /** The current instant, from the display's clock (not the system time) */
+  readonly now: Date;
 }
 
 /**
