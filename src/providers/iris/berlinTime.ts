@@ -112,6 +112,6 @@ export const parseIrisTimestamp = (raw: string): Date => {
   const minute = Number(raw.slice(8, 10));
 
   const naiveUtc = Date.UTC(year, month - 1, day, hour, minute);
-  const offset = berlinOffsetMinutes(new Date(naiveUtc, ));
+  const offset = berlinOffsetMinutes(new Date(naiveUtc));
   return new Date(naiveUtc - offset * 60_000);
 };

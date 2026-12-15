@@ -103,7 +103,7 @@ one row in the provider's table. What becomes harder: the topic union is part of
 so widening it touches every design that switches over topics exhaustively.
 
 The failure mode to watch is now the opposite one: a notice that disappears when it should have
-stayed. Withdrawal rests on the reading that 84, 88 and 89 revoke a *topic* — that is this project's
+stayed. Withdrawal rests on the reading that 84, 88 and 89 revoke a _topic_ — that is this project's
 interpretation of codes the source ships without documentation, and 84 and 89 have not been seen in
 live data at all, so only 88 is observed behaviour. If a display ever goes quiet about a fault that
 is plainly still there, this is the first place to look, and the way back is to narrow what each code

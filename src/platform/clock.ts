@@ -27,7 +27,11 @@ export const fixedClock = (instant: Date): Clock => ({
  * `factor` of 1 behaves like the system clock offset to `start`; 60 turns a minute
  * into a second, which is how a whole operating day gets inspected in a few minutes.
  */
-export const acceleratedClock = (start: Date, factor: number, reference: Clock = systemClock): Clock => {
+export const acceleratedClock = (
+  start: Date,
+  factor: number,
+  reference: Clock = systemClock,
+): Clock => {
   const origin = reference.now().getTime();
   return {
     now: () => new Date(start.getTime() + (reference.now().getTime() - origin) * factor),

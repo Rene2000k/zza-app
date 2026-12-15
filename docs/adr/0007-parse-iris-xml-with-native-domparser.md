@@ -18,18 +18,18 @@ parser's more exotic features.
 
 ## Decision Drivers
 
-| ID | Driver | Why it matters |
-|---|---|---|
-| D01 | No added dependency for a mechanical, already-solved task | Every dependency is something to install, update and audit indefinitely |
-| D02 | Identical behavior in the shipped app and in the test suite | The adapter must not need a browser-only code path and a separate test-only one |
-| D03 | Sufficient for the data's actual shape | The chosen approach only has to handle flat, attribute-based XML, not general-purpose XML processing |
+| ID  | Driver                                                      | Why it matters                                                                                       |
+| --- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| D01 | No added dependency for a mechanical, already-solved task   | Every dependency is something to install, update and audit indefinitely                              |
+| D02 | Identical behavior in the shipped app and in the test suite | The adapter must not need a browser-only code path and a separate test-only one                      |
+| D03 | Sufficient for the data's actual shape                      | The chosen approach only has to handle flat, attribute-based XML, not general-purpose XML processing |
 
 ## Considered Options
 
-| Option | D01 | D02 | D03 |
-|---|---|---|---|
+| Option                                                                                     | D01 | D02 | D03 |
+| ------------------------------------------------------------------------------------------ | --- | --- | --- |
 | **O01** — A parsing library (e.g. `fast-xml-parser`), turning XML into a plain object tree | Con | Pro | Pro |
-| **O02** — The runtime's built-in `DOMParser`, walked with standard DOM APIs | Pro | Pro | Pro |
+| **O02** — The runtime's built-in `DOMParser`, walked with standard DOM APIs                | Pro | Pro | Pro |
 
 ## Decision Outcome
 
@@ -61,10 +61,10 @@ version-pinning or auditing a dependency for a task the runtime already does.
 Install a package (e.g. `fast-xml-parser`) that converts XML text into a plain JS object tree ready
 to read like any other parsed data.
 
-| ID | Driver | Assessment |
-|---|---|---|
-| D01 | No added dependency | Con — one more package to install, version and keep patched |
-| D02 | Same code everywhere | Pro — pure JS, no environment-specific behavior to reconcile |
+| ID  | Driver                  | Assessment                                                   |
+| --- | ----------------------- | ------------------------------------------------------------ |
+| D01 | No added dependency     | Con — one more package to install, version and keep patched  |
+| D02 | Same code everywhere    | Pro — pure JS, no environment-specific behavior to reconcile |
 | D03 | Sufficient for the data | Pro — comfortably handles data this simple, and more besides |
 
 ### O02 — Native `DOMParser`
@@ -72,8 +72,8 @@ to read like any other parsed data.
 Use the parser every browser (and the test environment) already ships, and read the result with
 standard DOM APIs.
 
-| ID | Driver | Assessment |
-|---|---|---|
-| D01 | No added dependency | Pro — nothing to install; it is part of the runtime already being targeted |
-| D02 | Same code everywhere | Pro — the app runs in a browser and tests run in a DOM-capable environment, so no divergent code path is needed |
-| D03 | Sufficient for the data | Pro — flat, attribute-based records are exactly what `querySelectorAll`/`getAttribute` handle well |
+| ID  | Driver                  | Assessment                                                                                                      |
+| --- | ----------------------- | --------------------------------------------------------------------------------------------------------------- |
+| D01 | No added dependency     | Pro — nothing to install; it is part of the runtime already being targeted                                      |
+| D02 | Same code everywhere    | Pro — the app runs in a browser and tests run in a DOM-capable environment, so no divergent code path is needed |
+| D03 | Sufficient for the data | Pro — flat, attribute-based records are exactly what `querySelectorAll`/`getAttribute` handle well              |

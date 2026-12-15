@@ -60,14 +60,21 @@ describe('createIrisProvider', () => {
   });
 
   it('returns no candidates when IRIS has none', async () => {
-    vi.stubGlobal('fetch', vi.fn(() => ok('<stations></stations>')));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => ok('<stations></stations>')),
+    );
     expect(await createIrisProvider().resolveStation('Xyzzyplatz123')).toEqual([]);
   });
 
   it('builds a real board from the station, the look-back and horizon plan hours, and fchg', async () => {
     const fetchMock = stubFetch();
     const now = new Date('2026-09-10T14:00:00Z'); // 16:00 Berlin
-    const board = await createIrisProvider().getBoard({ station: '8000760', now, horizonMinutes: 30 });
+    const board = await createIrisProvider().getBoard({
+      station: '8000760',
+      now,
+      horizonMinutes: 30,
+    });
 
     expect(board.station).toEqual({
       evaNumber: '8000760',
@@ -93,7 +100,11 @@ describe('createIrisProvider', () => {
     // look-back it would never be fetched and the train would be missing.
     const fetchMock = stubFetch();
     const now = new Date('2026-09-10T15:02:00Z'); // 17:02 Berlin
-    const board = await createIrisProvider().getBoard({ station: '8000760', now, horizonMinutes: 30 });
+    const board = await createIrisProvider().getBoard({
+      station: '8000760',
+      now,
+      horizonMinutes: 30,
+    });
 
     expect(callsTo(fetchMock, CAPTURED_PLAN_HOUR)).toHaveLength(1);
     const shown = relevantEntries(board.entries, now).find(

@@ -25,7 +25,9 @@ describe('fetchPlan', () => {
 
 describe('fetchChanges', () => {
   it('requests the fchg path for the given eva', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(xmlResponse('<timetable station="X" eva="8000105"></timetable>'));
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(xmlResponse('<timetable station="X" eva="8000105"></timetable>'));
     vi.stubGlobal('fetch', fetchMock);
 
     await fetchChanges('8000105');
@@ -73,7 +75,10 @@ describe('error handling', () => {
   });
 
   it('throws when the body is not valid XML — the ADR-0002 "Request Rejected" failure mode', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(xmlResponse('<html>Request Rejected</html>Request Rejected')));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(xmlResponse('<html>Request Rejected</html>Request Rejected')),
+    );
     await expect(fetchStation('FF')).rejects.toThrow(/XML/);
   });
 });

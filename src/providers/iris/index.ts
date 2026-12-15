@@ -103,7 +103,8 @@ export const createIrisProvider = (): DepartureProvider => {
       ]);
 
       const all = sortByTime(mapBoardEntries(planDocs, fchgDoc));
-      const entries = request.platform === undefined ? all : entriesForPlatform(all, request.platform);
+      const entries =
+        request.platform === undefined ? all : entriesForPlatform(all, request.platform);
 
       return {
         station,

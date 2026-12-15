@@ -343,12 +343,25 @@ describe('deriveRouteChanges', () => {
   });
 
   it('reports a trailing run as ending early', () => {
-    const planned = ['Wunstorf', 'Poggenhagen', 'Neustadt am Rübenberge', 'Eilvese', 'Hagen(Han)', 'Linsburg', 'Nienburg(Weser)'];
+    const planned = [
+      'Wunstorf',
+      'Poggenhagen',
+      'Neustadt am Rübenberge',
+      'Eilvese',
+      'Hagen(Han)',
+      'Linsburg',
+      'Nienburg(Weser)',
+    ];
     const changed = ['Wunstorf', 'Poggenhagen', 'Neustadt am Rübenberge'];
     const changes = deriveRouteChanges(planned, changed);
     expect(changes.map((c) => c.kind)).toEqual(['endsEarly']);
     // No spurious skippedStops, and the last name is the terminus the timetable promised.
-    expect(names(changes, 'endsEarly')).toEqual(['Eilvese', 'Hagen(Han)', 'Linsburg', 'Nienburg(Weser)']);
+    expect(names(changes, 'endsEarly')).toEqual([
+      'Eilvese',
+      'Hagen(Han)',
+      'Linsburg',
+      'Nienburg(Weser)',
+    ]);
   });
 
   it('reports an inserted stop', () => {
@@ -360,18 +373,41 @@ describe('deriveRouteChanges', () => {
   });
 
   it('reports a diversion as skipped plus additional, not as a case of its own', () => {
-    const planned = ['Dortmund Hbf', 'Gelsenkirchen Hbf', 'Duisburg Hbf', 'Düsseldorf Hbf', 'Köln Hbf'];
+    const planned = [
+      'Dortmund Hbf',
+      'Gelsenkirchen Hbf',
+      'Duisburg Hbf',
+      'Düsseldorf Hbf',
+      'Köln Hbf',
+    ];
     const changed = ['Dortmund Hbf', 'Solingen Hbf', 'Köln Hbf'];
     const changes = deriveRouteChanges(planned, changed);
     expect(changes.map((c) => c.kind)).toEqual(['skippedStops', 'additionalStops']);
-    expect(names(changes, 'skippedStops')).toEqual(['Gelsenkirchen Hbf', 'Duisburg Hbf', 'Düsseldorf Hbf']);
+    expect(names(changes, 'skippedStops')).toEqual([
+      'Gelsenkirchen Hbf',
+      'Duisburg Hbf',
+      'Düsseldorf Hbf',
+    ]);
     expect(names(changes, 'additionalStops')).toEqual(['Solingen Hbf']);
     // The destination is untouched, so nothing may claim the train ends early.
     expect(names(changes, 'endsEarly')).toEqual([]);
   });
 
   it('names every skipped stop, however many', () => {
-    const planned = ['Nienburg(Weser)', 'Verden(Aller)', 'Bremen Hbf', 'Delmenhorst', 'Hude', 'Oldenburg(Oldb)Hbf', 'Bad Zwischenahn', 'Westerstede-Ocholt', 'Augustfehn', 'Leer(Ostfriesl)', 'Emden Hbf', 'Norddeich'];
+    const planned = [
+      'Nienburg(Weser)',
+      'Verden(Aller)',
+      'Bremen Hbf',
+      'Delmenhorst',
+      'Hude',
+      'Oldenburg(Oldb)Hbf',
+      'Bad Zwischenahn',
+      'Westerstede-Ocholt',
+      'Augustfehn',
+      'Leer(Ostfriesl)',
+      'Emden Hbf',
+      'Norddeich',
+    ];
     const changed = ['Osnabrück Hbf', 'Leer(Ostfriesl)', 'Emden Hbf', 'Norddeich'];
     const changes = deriveRouteChanges(planned, changed);
     expect(names(changes, 'skippedStops')).toHaveLength(9);
@@ -513,9 +549,7 @@ describe('mapBoardEntries: withdrawn quality notices', () => {
   it('withdraws nothing when the withdrawal carries no timestamp', () => {
     // Without a ts the withdrawal cannot be placed in the sequence, so guessing is worse
     // than leaving the notice standing.
-    const fchg = changesWith(
-      '<m id="r1" t="q" c="85" ts="2609231000"/><m id="r2" t="q" c="88"/>',
-    );
+    const fchg = changesWith('<m id="r1" t="q" c="85" ts="2609231000"/><m id="r2" t="q" c="88"/>');
     const [entry] = mapBoardEntries([planDoc], fchg);
     expect(quality(entry)).toHaveLength(1);
   });
@@ -541,10 +575,12 @@ describe('mapBoardEntries: route changes', () => {
   );
 
   const changesWith = (dp: string): Document =>
-    parseDoc("<timetable station='Frankfurt(Main)Hbf'><s id=\"stop-1\">" + dp + '</s></timetable>');
+    parseDoc('<timetable station=\'Frankfurt(Main)Hbf\'><s id="stop-1">' + dp + '</s></timetable>');
 
   it('derives the change and leaves the via line reporting the route actually taken', () => {
-    const fchg = changesWith('<dp cpth="Frankfurt(Main)Süd|Hanau Hbf|Gelnhausen" ct="2609231100"/>');
+    const fchg = changesWith(
+      '<dp cpth="Frankfurt(Main)Süd|Hanau Hbf|Gelnhausen" ct="2609231100"/>',
+    );
     const entry = asDeparture(mapBoardEntries([planDoc], fchg)[0]);
     expect(entry?.routeChanges).toEqual([
       { kind: 'skippedStops', stops: [{ name: 'Offenbach(Main)Hbf' }] },

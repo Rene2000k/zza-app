@@ -23,20 +23,20 @@ names and the path order, nothing that ranks a station's size or importance.
 
 ## Decision Drivers
 
-| ID | Driver | Why it matters |
-|---|---|---|
-| D01 | Matches how a real display curates the via line, rather than printing everything | The project's purpose is reproducing a real display |
-| D02 | Deterministic, testable outcome | The rule has to be checkable in code, not a subjective "looks about right" |
-| D03 | Only uses data the source actually provides | IRIS has no station-importance or interchange-significance field |
-| D04 | Keeps the data layer generic across designs | A design with a wider via line should not need a data-layer change to show more stops |
+| ID  | Driver                                                                           | Why it matters                                                                        |
+| --- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| D01 | Matches how a real display curates the via line, rather than printing everything | The project's purpose is reproducing a real display                                   |
+| D02 | Deterministic, testable outcome                                                  | The rule has to be checkable in code, not a subjective "looks about right"            |
+| D03 | Only uses data the source actually provides                                      | IRIS has no station-importance or interchange-significance field                      |
+| D04 | Keeps the data layer generic across designs                                      | A design with a wider via line should not need a data-layer change to show more stops |
 
 ## Considered Options
 
-| Option | D01 | D02 | D03 | D04 |
-|---|---|---|---|---|
-| **O01** — Show every intermediate stop, unfiltered | Con | Pro | Pro | Pro |
-| **O02** — Curate by a significance/interchange heuristic | Pro | Con | Con | Undec |
-| **O03** — Fixed, count-based rule, applied where a design renders | Pro | Pro | Pro | Pro |
+| Option                                                            | D01 | D02 | D03 | D04   |
+| ----------------------------------------------------------------- | --- | --- | --- | ----- |
+| **O01** — Show every intermediate stop, unfiltered                | Con | Pro | Pro | Pro   |
+| **O02** — Curate by a significance/interchange heuristic          | Pro | Con | Con | Undec |
+| **O03** — Fixed, count-based rule, applied where a design renders | Pro | Pro | Pro | Pro   |
 
 ## Decision Outcome
 
@@ -72,33 +72,33 @@ significance heuristic needs a ranking of stations the source does not provide, 
 
 Print the full via path as delivered, however long.
 
-| ID | Driver | Assessment |
-|---|---|---|
-| D01 | Faithfulness | Con — real platform displays curate; a long via line printed in full does not match one |
-| D02 | Deterministic | Pro — trivially, nothing is selected |
-| D03 | Data availability | Pro — uses exactly what the source gives, nothing more |
-| D04 | Design-generic | Pro — no selection logic to parameterize |
+| ID  | Driver            | Assessment                                                                              |
+| --- | ----------------- | --------------------------------------------------------------------------------------- |
+| D01 | Faithfulness      | Con — real platform displays curate; a long via line printed in full does not match one |
+| D02 | Deterministic     | Pro — trivially, nothing is selected                                                    |
+| D03 | Data availability | Pro — uses exactly what the source gives, nothing more                                  |
+| D04 | Design-generic    | Pro — no selection logic to parameterize                                                |
 
 ### O02 — Curate by significance/interchange heuristic
 
 Rank stops by some notion of importance (interchange size, journey-time gaps) and show only the
 highest-ranked ones.
 
-| ID | Driver | Assessment |
-|---|---|---|
-| D01 | Faithfulness | Pro — closest in spirit to what a real display actually curates for |
-| D02 | Deterministic | Con — "important" needs a definition, and any definition not backed by real data is a guess dressed up as a rule |
-| D03 | Data availability | Con — IRIS reports station names and path order only, no size/importance field to rank by |
-| D04 | Design-generic | Undec — the ranking itself would not depend on the design, but building and maintaining a station-importance table is a standing cost independent of any design |
+| ID  | Driver            | Assessment                                                                                                                                                      |
+| --- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D01 | Faithfulness      | Pro — closest in spirit to what a real display actually curates for                                                                                             |
+| D02 | Deterministic     | Con — "important" needs a definition, and any definition not backed by real data is a guess dressed up as a rule                                                |
+| D03 | Data availability | Con — IRIS reports station names and path order only, no size/importance field to rank by                                                                       |
+| D04 | Design-generic    | Undec — the ranking itself would not depend on the design, but building and maintaining a station-importance table is a standing cost independent of any design |
 
 ### O03 — Fixed, count-based rule
 
 Keep the next `n` stops in travel order when the full list exceeds
 `n`; otherwise show it all. `n` is supplied by the caller.
 
-| ID | Driver | Assessment |
-|---|---|---|
-| D01 | Faithfulness | Pro — produces a bounded, curated-looking line; imperfect in which stops it keeps, but not exhaustive like O01 |
-| D02 | Deterministic | Pro — a pure function of the via list and a count, fully unit-testable |
-| D03 | Data availability | Pro — needs only the via list and the destination, both already in the domain model |
-| D04 | Design-generic | Pro — `n` is a parameter, not baked into the data layer |
+| ID  | Driver            | Assessment                                                                                                     |
+| --- | ----------------- | -------------------------------------------------------------------------------------------------------------- |
+| D01 | Faithfulness      | Pro — produces a bounded, curated-looking line; imperfect in which stops it keeps, but not exhaustive like O01 |
+| D02 | Deterministic     | Pro — a pure function of the via list and a count, fully unit-testable                                         |
+| D03 | Data availability | Pro — needs only the via list and the destination, both already in the domain model                            |
+| D04 | Design-generic    | Pro — `n` is a parameter, not baked into the data layer                                                        |

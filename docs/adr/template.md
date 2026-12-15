@@ -19,20 +19,20 @@ The criteria the options are judged by. Each gets an ID, because the tables belo
 Only list drivers that can actually separate the options — a driver every option satisfies equally
 is noise.
 
-| ID | Driver | Why it matters |
-|---|---|---|
-| D01 | … | … |
-| D02 | … | … |
+| ID  | Driver | Why it matters |
+| --- | ------ | -------------- |
+| D01 | …      | …              |
+| D02 | …      | …              |
 
 ## Considered Options
 
 Every option gets an ID and appears in the comparison table. Options that were dismissed without
 serious evaluation belong here too, with the reason — that is what makes the record useful later.
 
-| Option | D01 | D02 | … |
-|---|---|---|---|
+| Option      | D01 | D02 | …     |
+| ----------- | --- | --- | ----- |
 | **O01** — … | Pro | Con | Undec |
-| **O02** — … | Con | Pro | Pro |
+| **O02** — … | Con | Pro | Pro   |
 
 Ratings: **Pro** (satisfies the driver), **Con** (violates it), **Undec** (unclear, not measured, or
 irrelevant for this option — say which in the per-option table below).
@@ -57,10 +57,10 @@ stopped working, and which option is the fallback?
 
 One or two sentences on what this option actually is.
 
-| ID | Driver | Assessment |
-|---|---|---|
-| D01 | … | Pro — … |
-| D02 | … | Con — … |
+| ID  | Driver | Assessment |
+| --- | ------ | ---------- |
+| D01 | …      | Pro — …    |
+| D02 | …      | Con — …    |
 
 Additional notes where the table is too coarse: measurements, caveats, conditions under which the
 assessment would change.

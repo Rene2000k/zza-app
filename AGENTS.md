@@ -61,7 +61,7 @@ component — always go through the domain model.
 
 **Every non-trivial decision is recorded as an ADR in `docs/adr/`.** Not optional.
 
-**The decision itself belongs to the maintainer, not to the agent.** An agent's job is to *prepare*
+**The decision itself belongs to the maintainer, not to the agent.** An agent's job is to _prepare_
 the ADR — context, measurements, alternatives, and a clear recommendation — with status `proposed`,
 and then ask. Only the maintainer's answer turns it into `accepted`. Never mark an ADR `accepted` on
 your own authority, and do not implement a decision that needs an ADR before it has been accepted.
@@ -85,7 +85,7 @@ ADR-free, even when a choice was involved:
   order of props, extracting a helper function, formatting.
 - **Project housekeeping that does not shape the software**: which license the repository carries,
   what the repository is called, which tool version is required because the tooling demands it. These
-  are decisions, but not *architecture* decisions — they belong in the file that carries them
+  are decisions, but not _architecture_ decisions — they belong in the file that carries them
   (`LICENSE`, `package.json`, `.nvmrc`) and, where the reasoning matters, in a sentence there.
 
 The test is whether the decision constrains how the software is built or behaves. If it only
@@ -99,7 +99,7 @@ ever sees `docs/adr/`.
 **Commit timing.** An ADR whose decision is implemented right away ships in the same commit as the
 implementation. A decision taken **ahead** of any implementation — research results, a choice that
 has to be settled before work can start — gets its own commit; that is normal and expected. What
-must not happen is an ADR written *after* the implementation as retroactive justification.
+must not happen is an ADR written _after_ the implementation as retroactive justification.
 
 Mechanics — numbering, template, index, superseding — live in [docs/adr/README.md](docs/adr/README.md).
 Read it before writing the first ADR of a session. Short version:
@@ -111,7 +111,7 @@ Read it before writing the first ADR of a session. Short version:
   accepted trade-off, consequences) → Pros and Cons of the Options (one assessment table per option).
 - Add the ADR to the index table in `docs/adr/README.md` in the same commit.
 - A decision that is later reversed is **not** edited away: the old ADR gets status `superseded by
-  ADR-NNNN`, and the new one gets its own file. The trail of wrong turns is the point.
+ADR-NNNN`, and the new one gets its own file. The trail of wrong turns is the point.
 
 ## React Best Practices (React 19 / TypeScript)
 

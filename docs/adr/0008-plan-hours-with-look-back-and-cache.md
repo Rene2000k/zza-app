@@ -26,32 +26,32 @@ once per poll interval (default 30 s), per user and device.
 
 Caching headers measured on 2026-09-11 (Bad Vilbel, 8000760):
 
-| Endpoint | `Cache-Control` |
-|---|---|
-| `plan` | `must-revalidate, no-transform, max-age=86400` |
-| `fchg` | `must-revalidate, no-transform, max-age=10` |
-| `station` | `must-revalidate, no-transform` |
+| Endpoint  | `Cache-Control`                                |
+| --------- | ---------------------------------------------- |
+| `plan`    | `must-revalidate, no-transform, max-age=86400` |
+| `fchg`    | `must-revalidate, no-transform, max-age=10`    |
+| `station` | `must-revalidate, no-transform`                |
 
 The source itself treats a plan hour as valid for a full day and the deviations as valid for
 seconds. No `ETag` or `Last-Modified` is sent, so a revalidation is always a full refetch.
 
 ## Decision Drivers
 
-| ID | Driver | Why it matters |
-|---|---|---|
-| D01 | A train delayed into the window appears even if it was planned in an earlier hour | A delayed train silently missing from a departure board is exactly the wrong failure for this display |
-| D02 | Request budget per display | Continuous polling all day, per user; every extra request per poll is multiplied by ~2,900 polls a day at the default interval |
-| D03 | Predictable limits | Which trains can be missing must be explainable in one sentence, not depend on runtime heuristics |
-| D04 | Freshness of the schedule layer | Whatever is cached must not hide changes the source actually delivers |
+| ID  | Driver                                                                            | Why it matters                                                                                                                 |
+| --- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| D01 | A train delayed into the window appears even if it was planned in an earlier hour | A delayed train silently missing from a departure board is exactly the wrong failure for this display                          |
+| D02 | Request budget per display                                                        | Continuous polling all day, per user; every extra request per poll is multiplied by ~2,900 polls a day at the default interval |
+| D03 | Predictable limits                                                                | Which trains can be missing must be explainable in one sentence, not depend on runtime heuristics                              |
+| D04 | Freshness of the schedule layer                                                   | Whatever is cached must not hide changes the source actually delivers                                                          |
 
 ## Considered Options
 
-| Option | D01 | D02 | D03 | D04 |
-|---|---|---|---|---|
-| **O01** — Fixed look-back, plan hours cached while inside the window | Pro | Pro | Pro | Pro |
+| Option                                                                                                           | D01 | D02 | D03 | D04 |
+| ---------------------------------------------------------------------------------------------------------------- | --- | --- | --- | --- |
+| **O01** — Fixed look-back, plan hours cached while inside the window                                             | Pro | Pro | Pro | Pro |
 | **O02** — Adaptive look-back: step back hour by hour while `fchg` has changes in the window without a plan match | Pro | Pro | Con | Pro |
-| **O03** — Fixed look-back, no cache | Pro | Con | Pro | Pro |
-| **O04** — No look-back (the first implementation) | Con | Pro | Pro | Pro |
+| **O03** — Fixed look-back, no cache                                                                              | Pro | Con | Pro | Pro |
+| **O04** — No look-back (the first implementation)                                                                | Con | Pro | Pro | Pro |
 
 ## Decision Outcome
 
@@ -72,11 +72,11 @@ departure board to accept that, and the bound is a single constant.
 
 Budget at the default settings (30 s poll, 120-minute horizon, so a window of four to five hours):
 
-| | Requests per poll | Per day and display |
-|---|---|---|
-| First implementation (no look-back, no cache) | 3 plan + 1 fchg | ~11,500 |
-| O03 (look-back, no cache) | 5 plan + 1 fchg | ~17,300 |
-| **O01 (look-back, cache)** | 1 fchg, plus one plan fetch per hour entering the window | **~2,900** |
+|                                               | Requests per poll                                        | Per day and display |
+| --------------------------------------------- | -------------------------------------------------------- | ------------------- |
+| First implementation (no look-back, no cache) | 3 plan + 1 fchg                                          | ~11,500             |
+| O03 (look-back, no cache)                     | 5 plan + 1 fchg                                          | ~17,300             |
+| **O01 (look-back, cache)**                    | 1 fchg, plus one plan fetch per hour entering the window | **~2,900**          |
 
 **Consequences.**
 
@@ -101,24 +101,24 @@ Budget at the default settings (30 s poll, 120-minute horizon, so a window of fo
 Fetch plan hours from `now − 120 minutes` to the end of the horizon; keep each hour until it leaves
 that window.
 
-| ID | Driver | Assessment |
-|---|---|---|
-| D01 | Delayed trains appear | Pro — covers every delay up to at least 120 minutes |
-| D02 | Request budget | Pro — about one request per poll; the extra hours are fetched once, not per poll |
-| D03 | Predictable limits | Pro — "trains delayed by more than two hours from an earlier hour are missing" |
-| D04 | Schedule freshness | Pro — matches the source's declared validity of a day; live changes still arrive through `fchg` on every poll |
+| ID  | Driver                | Assessment                                                                                                    |
+| --- | --------------------- | ------------------------------------------------------------------------------------------------------------- |
+| D01 | Delayed trains appear | Pro — covers every delay up to at least 120 minutes                                                           |
+| D02 | Request budget        | Pro — about one request per poll; the extra hours are fetched once, not per poll                              |
+| D03 | Predictable limits    | Pro — "trains delayed by more than two hours from an earlier hour are missing"                                |
+| D04 | Schedule freshness    | Pro — matches the source's declared validity of a day; live changes still arrive through `fchg` on every poll |
 
 ### O02 — Adaptive look-back driven by `fchg`
 
 Fetch the current window, then step back one hour at a time while `fchg` still contains changed
 times inside the window for stops that no fetched plan hour contains, up to a cap.
 
-| ID | Driver | Assessment |
-|---|---|---|
-| D01 | Delayed trains appear | Pro — goes back exactly as far as needed, up to the cap |
-| D02 | Request budget | Pro — no more hours than necessary |
-| D03 | Predictable limits | Con — how far back it looks depends on the data of the moment; a stop that exists only in `fchg` would drive it to the cap on every poll |
-| D04 | Schedule freshness | Pro — same caching as O01 would apply |
+| ID  | Driver                | Assessment                                                                                                                               |
+| --- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| D01 | Delayed trains appear | Pro — goes back exactly as far as needed, up to the cap                                                                                  |
+| D02 | Request budget        | Pro — no more hours than necessary                                                                                                       |
+| D03 | Predictable limits    | Con — how far back it looks depends on the data of the moment; a stop that exists only in `fchg` would drive it to the cap on every poll |
+| D04 | Schedule freshness    | Pro — same caching as O01 would apply                                                                                                    |
 
 Its detection rule is useful regardless: it is the failure-mode signal named above.
 
@@ -126,20 +126,20 @@ Its detection rule is useful regardless: it is the failure-mode signal named abo
 
 The same window as O01, refetched in full on every poll.
 
-| ID | Driver | Assessment |
-|---|---|---|
-| D01 | Delayed trains appear | Pro — as O01 |
-| D02 | Request budget | Con — about 17,300 requests a day per display, six times O01, for data the source declares valid for a day |
-| D03 | Predictable limits | Pro — as O01 |
-| D04 | Schedule freshness | Pro — nominally fresher, but in a browser the HTTP cache serves the same day-old copy anyway |
+| ID  | Driver                | Assessment                                                                                                 |
+| --- | --------------------- | ---------------------------------------------------------------------------------------------------------- |
+| D01 | Delayed trains appear | Pro — as O01                                                                                               |
+| D02 | Request budget        | Con — about 17,300 requests a day per display, six times O01, for data the source declares valid for a day |
+| D03 | Predictable limits    | Pro — as O01                                                                                               |
+| D04 | Schedule freshness    | Pro — nominally fresher, but in a browser the HTTP cache serves the same day-old copy anyway               |
 
 ### O04 — No look-back
 
 Fetch plan hours from the current hour onward only.
 
-| ID | Driver | Assessment |
-|---|---|---|
+| ID  | Driver                | Assessment                                                                          |
+| --- | --------------------- | ----------------------------------------------------------------------------------- |
 | D01 | Delayed trains appear | Con — any train planned before the current hour is missing, however small its delay |
-| D02 | Request budget | Pro — fewest plan hours |
-| D03 | Predictable limits | Pro — the rule is simple, but it produces visibly wrong boards every hour |
-| D04 | Schedule freshness | Pro — nothing cached |
+| D02 | Request budget        | Pro — fewest plan hours                                                             |
+| D03 | Predictable limits    | Pro — the rule is simple, but it produces visibly wrong boards every hour           |
+| D04 | Schedule freshness    | Pro — nothing cached                                                                |
