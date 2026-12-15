@@ -16,21 +16,21 @@ alternative is a single seam through which all time is read.
 
 ## Decision Drivers
 
-| ID | Driver | Why it matters |
-|---|---|---|
+| ID  | Driver                                     | Why it matters                                                                                                                         |
+| --- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
 | D01 | Rare states must be reproducible on demand | The design work in a later phase depends on seeing delay, cancellation and rollover states without waiting for reality to produce them |
-| D02 | Tests must not depend on wall-clock time | Time-dependent behaviour tested against the real clock is flaky and fails at inconvenient moments, such as midnight or a DST change |
-| D03 | Retrofit cost | Introducing a seam later means finding and changing every time access in the codebase |
-| D04 | Simplicity in everyday code | Reading the time must stay a one-liner, or the rule will be broken whenever it is inconvenient |
+| D02 | Tests must not depend on wall-clock time   | Time-dependent behaviour tested against the real clock is flaky and fails at inconvenient moments, such as midnight or a DST change    |
+| D03 | Retrofit cost                              | Introducing a seam later means finding and changing every time access in the codebase                                                  |
+| D04 | Simplicity in everyday code                | Reading the time must stay a one-liner, or the rule will be broken whenever it is inconvenient                                         |
 
 ## Considered Options
 
-| Option | D01 | D02 | D03 | D04 |
-|---|---|---|---|---|
-| **O01** — A clock port: one injected time source, no direct system-time access anywhere | Pro | Pro | Pro | Pro |
-| **O02** — Direct system time, real-time only | Con | Con | Con | Pro |
-| **O03** — Direct system time, faked in tests via timer mocking | Undec | Pro | Con | Pro |
-| **O04** — Clock port plus a full replay engine over recorded data | Pro | Pro | Undec | Con |
+| Option                                                                                  | D01   | D02 | D03   | D04 |
+| --------------------------------------------------------------------------------------- | ----- | --- | ----- | --- |
+| **O01** — A clock port: one injected time source, no direct system-time access anywhere | Pro   | Pro | Pro   | Pro |
+| **O02** — Direct system time, real-time only                                            | Con   | Con | Con   | Pro |
+| **O03** — Direct system time, faked in tests via timer mocking                          | Undec | Pro | Con   | Pro |
+| **O04** — Clock port plus a full replay engine over recorded data                       | Pro   | Pro | Undec | Con |
 
 ## Decision Outcome
 
@@ -66,34 +66,34 @@ the display at any moment in time.
 
 One interface with a `now()` method; implementations for system time, fixed time and accelerated time.
 
-| ID | Driver | Assessment |
-|---|---|---|
-| D01 | Reproducible states | Pro — any moment can be selected, including ones that never occurred |
-| D02 | Deterministic tests | Pro — no global mocking needed; pass a fixed clock |
-| D03 | Retrofit cost | Pro — established before any component exists |
+| ID  | Driver              | Assessment                                                                |
+| --- | ------------------- | ------------------------------------------------------------------------- |
+| D01 | Reproducible states | Pro — any moment can be selected, including ones that never occurred      |
+| D02 | Deterministic tests | Pro — no global mocking needed; pass a fixed clock                        |
+| D03 | Retrofit cost       | Pro — established before any component exists                             |
 | D04 | Everyday simplicity | Pro — still a single call; the clock arrives with the surrounding context |
 
 ### O02 — Direct system time, real-time only
 
 Components call the platform's date functions where needed.
 
-| ID | Driver | Assessment |
-|---|---|---|
-| D01 | Reproducible states | Con — a cancellation can only be seen when one happens to occur |
+| ID  | Driver              | Assessment                                                             |
+| --- | ------------------- | ---------------------------------------------------------------------- |
+| D01 | Reproducible states | Con — a cancellation can only be seen when one happens to occur        |
 | D02 | Deterministic tests | Con — time-dependent tests become flaky, worst around midnight and DST |
-| D03 | Retrofit cost | Con — the seam has to be threaded through afterwards |
-| D04 | Everyday simplicity | Pro — the simplest possible code, which is its whole argument |
+| D03 | Retrofit cost       | Con — the seam has to be threaded through afterwards                   |
+| D04 | Everyday simplicity | Pro — the simplest possible code, which is its whole argument          |
 
 ### O03 — Direct system time, faked in tests via timer mocking
 
 Keep direct reads; let the test framework replace timers and the date object.
 
-| ID | Driver | Assessment |
-|---|---|---|
+| ID  | Driver              | Assessment                                                                                       |
+| --- | ------------------- | ------------------------------------------------------------------------------------------------ |
 | D01 | Reproducible states | Undec — works inside tests, but does nothing for a demo mode a person can look at in the browser |
-| D02 | Deterministic tests | Pro — this is what fake timers are for |
-| D03 | Retrofit cost | Con — no seam exists, so anything beyond tests still requires the refactor |
-| D04 | Everyday simplicity | Pro — no injection anywhere |
+| D02 | Deterministic tests | Pro — this is what fake timers are for                                                           |
+| D03 | Retrofit cost       | Con — no seam exists, so anything beyond tests still requires the refactor                       |
+| D04 | Everyday simplicity | Pro — no injection anywhere                                                                      |
 
 Rejected because the demo mode is an explicit requirement, and global mocking cannot serve a running
 browser session.
@@ -102,11 +102,11 @@ browser session.
 
 Record live data over time and replay it against a moving clock.
 
-| ID | Driver | Assessment |
-|---|---|---|
-| D01 | Reproducible states | Pro — the most faithful reproduction possible, including transitions |
-| D02 | Deterministic tests | Pro — as O01 |
-| D03 | Retrofit cost | Undec — it is a superset of O01 and can be added later on top of it |
+| ID  | Driver              | Assessment                                                                                       |
+| --- | ------------------- | ------------------------------------------------------------------------------------------------ |
+| D01 | Reproducible states | Pro — the most faithful reproduction possible, including transitions                             |
+| D02 | Deterministic tests | Pro — as O01                                                                                     |
+| D03 | Retrofit cost       | Undec — it is a superset of O01 and can be added later on top of it                              |
 | D04 | Everyday simplicity | Con — a recording format, a recorder and a player, none of which are needed to lay out a display |
 
 Deliberately deferred rather than rejected: O01 is its foundation, so this stays available if watching

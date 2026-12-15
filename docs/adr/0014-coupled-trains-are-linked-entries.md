@@ -39,20 +39,20 @@ layer decides what a display makes of it?
 
 ## Decision Drivers
 
-| ID  | Driver                                | Why it matters                                                                                        |
-| --- | ------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| D01 | Built on what the source states       | A coupling guessed from coincidences shows two unrelated trains as one                                |
-| D02 | Each part keeps its own state         | Parts differ: one can be cancelled or late while the other runs; each has its own number and messages |
-| D03 | Small change for the layers above     | Every design and every further provider reads `BoardEntry`; reshaping it touches all of them          |
+| ID  | Driver                                 | Why it matters                                                                                        |
+| --- | -------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| D01 | Built on what the source states        | A coupling guessed from coincidences shows two unrelated trains as one                                |
+| D02 | Each part keeps its own state          | Parts differ: one can be cancelled or late while the other runs; each has its own number and messages |
+| D03 | Small change for the layers above      | Every design and every further provider reads `BoardEntry`; reshaping it touches all of them          |
 | D04 | The display rule is not the provider's | Whether and where a second part is shown is a design question (ADR-0009), not a property of the data  |
 
 ## Considered Options
 
-| Option                                                            | D01 | D02 | D03   | D04 |
-| ----------------------------------------------------------------- | --- | --- | ----- | --- |
-| **O01** — Separate entries, linked both ways by `coupledWith`     | Pro | Pro | Pro   | Pro |
-| **O02** — One entry per coupled train, carrying its `parts`       | Pro | Con | Con   | Con |
-| **O03** — Pair in the view model by same time and platform        | Con | Pro | Pro   | Pro |
+| Option                                                        | D01 | D02 | D03 | D04 |
+| ------------------------------------------------------------- | --- | --- | --- | --- |
+| **O01** — Separate entries, linked both ways by `coupledWith` | Pro | Pro | Pro | Pro |
+| **O02** — One entry per coupled train, carrying its `parts`   | Pro | Con | Con | Con |
+| **O03** — Pair in the view model by same time and platform    | Con | Pro | Pro | Pro |
 
 ## Decision Outcome
 
@@ -97,34 +97,34 @@ the fallback if the attribute disappears for good.
 
 The provider leaves the entries as they are and adds the ids of the partners to each of them.
 
-| ID  | Driver                                | Assessment                                                                   |
-| --- | ------------------------------------- | ---------------------------------------------------------------------------- |
-| D01 | Built on what the source states       | Pro — read from `wings`, nothing inferred beyond resolving the trip id        |
-| D02 | Each part keeps its own state         | Pro — each part is a complete entry                                          |
-| D03 | Small change for the layers above     | Pro — one optional field; consumers that ignore it see the old board          |
-| D04 | The display rule is not the provider's | Pro — the provider links; hiding, pairing and wording happen above it        |
+| ID  | Driver                                 | Assessment                                                             |
+| --- | -------------------------------------- | ---------------------------------------------------------------------- |
+| D01 | Built on what the source states        | Pro — read from `wings`, nothing inferred beyond resolving the trip id |
+| D02 | Each part keeps its own state          | Pro — each part is a complete entry                                    |
+| D03 | Small change for the layers above      | Pro — one optional field; consumers that ignore it see the old board   |
+| D04 | The display rule is not the provider's | Pro — the provider links; hiding, pairing and wording happen above it  |
 
 ### O02 — One entry per coupled train, carrying its `parts`
 
 The provider merges the partners into one entry with a list of parts, each with number, destination
 and via stops.
 
-| ID  | Driver                                | Assessment                                                                                      |
-| --- | ------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| D01 | Built on what the source states       | Pro — same signal                                                                               |
-| D02 | Each part keeps its own state         | Con — time, status and messages would have to move into the parts, or be merged and lose detail |
-| D03 | Small change for the layers above     | Con — every consumer of `BoardEntry` has to learn the new shape                                 |
+| ID  | Driver                                 | Assessment                                                                                      |
+| --- | -------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| D01 | Built on what the source states        | Pro — same signal                                                                               |
+| D02 | Each part keeps its own state          | Con — time, status and messages would have to move into the parts, or be merged and lose detail |
+| D03 | Small change for the layers above      | Con — every consumer of `BoardEntry` has to learn the new shape                                 |
 | D04 | The display rule is not the provider's | Con — merging is already the decision that the parts are shown as one                           |
 
 ### O03 — Pair in the view model by same time and platform
 
 No provider change; the view model treats two entries at the same minute and platform as coupled.
 
-| ID  | Driver                                | Assessment                                                                                            |
-| --- | ------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| D01 | Built on what the source states       | Con — two independent trains on one long platform, sections A–C and D–G, look exactly like a coupling |
-| D02 | Each part keeps its own state         | Pro — entries stay as they are                                                                        |
-| D03 | Small change for the layers above     | Pro — no model change at all                                                                          |
+| ID  | Driver                                 | Assessment                                                                                            |
+| --- | -------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| D01 | Built on what the source states        | Con — two independent trains on one long platform, sections A–C and D–G, look exactly like a coupling |
+| D02 | Each part keeps its own state          | Pro — entries stay as they are                                                                        |
+| D03 | Small change for the layers above      | Pro — no model change at all                                                                          |
 | D04 | The display rule is not the provider's | Pro — it all happens above the provider                                                               |
 
 Rejected on D01. It only becomes worth doing if the source stops stating the coupling.

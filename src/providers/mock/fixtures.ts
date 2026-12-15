@@ -42,7 +42,12 @@ export const mockStations: StationDetails[] = [
       '24',
     ],
   },
-  { evaNumber: '8000207', name: 'Köln Hbf', ds100: 'KK', platforms: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'] },
+  {
+    evaNumber: '8000207',
+    name: 'Köln Hbf',
+    ds100: 'KK',
+    platforms: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'],
+  },
   { evaNumber: '8000760', name: 'Bad Vilbel', ds100: 'FVL', platforms: ['1', '2', '3'] },
 ];
 
@@ -86,7 +91,12 @@ export const mockEntries = (reference: Date): BoardEntry[] => {
       time: at(9, 12),
       status: 'delayed',
       messages: [
-        { kind: 'delayCause', code: '43', text: 'Verspätung eines vorausfahrenden Zuges', priority: 2 },
+        {
+          kind: 'delayCause',
+          code: '43',
+          text: 'Verspätung eines vorausfahrenden Zuges',
+          priority: 2,
+        },
       ],
       destination: { evaNumber: '8000236', name: 'Frankfurt(Main)Hbf tief' },
       via: [{ evaNumber: '8000244', name: 'Mannheim Hbf' }],
@@ -102,7 +112,10 @@ export const mockEntries = (reference: Date): BoardEntry[] => {
       status: 'delayed',
       messages: [{ kind: 'info', code: '900', text: 'Gleiswechsel' }],
       destination: { evaNumber: '8000152', name: 'Hannover Hbf' },
-      via: [{ evaNumber: '8000149', name: 'Fulda' }, { evaNumber: '8000191', name: 'Kassel-Wilhelmshöhe' }],
+      via: [
+        { evaNumber: '8000149', name: 'Fulda' },
+        { evaNumber: '8000191', name: 'Kassel-Wilhelmshöhe' },
+      ],
       routeChanges: [],
     },
     {

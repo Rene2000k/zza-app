@@ -1,7 +1,14 @@
 import { parseIrisTimestamp } from './berlinTime';
 import { ALL_TOPICS, resolveDelayCause, resolveQuality, resolveRevocation } from './messageCodes';
 import { isDelayed } from '@/domain/boardEntry';
-import type { BoardEntry, DepartureEntry, EntryStatus, EntryTime, PlatformInfo, TerminatingArrivalEntry } from '@/domain/boardEntry';
+import type {
+  BoardEntry,
+  DepartureEntry,
+  EntryStatus,
+  EntryTime,
+  PlatformInfo,
+  TerminatingArrivalEntry,
+} from '@/domain/boardEntry';
 import type { Revocation } from './messageCodes';
 import type { BoardMessage, PlainMessageKind, QualityTopic } from '@/domain/message';
 import type { RouteChange } from '@/domain/routeChange';
@@ -31,10 +38,16 @@ const child = (el: Element, tag: string): Element | undefined => children(el, ta
 
 const routeStop = (name: string): RouteStop => ({ name });
 
-const preferChanged = (planned: Element, changed: Element | undefined, attr: string): string | undefined =>
-  changed?.getAttribute(attr) ?? planned.getAttribute(attr) ?? undefined;
+const preferChanged = (
+  planned: Element,
+  changed: Element | undefined,
+  attr: string,
+): string | undefined => changed?.getAttribute(attr) ?? planned.getAttribute(attr) ?? undefined;
 
-export const resolveTime = (planned: Element, changed: Element | undefined): EntryTime | undefined => {
+export const resolveTime = (
+  planned: Element,
+  changed: Element | undefined,
+): EntryTime | undefined => {
   const plannedRaw = planned.getAttribute('pt');
   if (plannedRaw === null) return undefined;
   const changedRaw = changed?.getAttribute('ct') ?? null;
@@ -95,7 +108,10 @@ export const resolvePathNames = (planned: Element, changed: Element | undefined)
  * happen at once, and a diversion shows up as skipped stops beside additional ones rather
  * than as a kind of its own.
  */
-export const deriveRouteChanges = (planned: readonly string[], changed: readonly string[]): RouteChange[] => {
+export const deriveRouteChanges = (
+  planned: readonly string[],
+  changed: readonly string[],
+): RouteChange[] => {
   if (planned.length === 0 || changed.length === 0) return [];
   const plannedNames = new Set(planned);
   const changedNames = new Set(changed);
@@ -203,7 +219,10 @@ const isRevoked = (m: Element, topic: QualityTopic, revoked: RevokedAt): boolean
 };
 
 /** `<s>`-level messages plus the governing movement's own, deduplicated by message id. */
-const collectMessages = (ownMessages: readonly Element[], governing: Element | undefined): BoardMessage[] => {
+const collectMessages = (
+  ownMessages: readonly Element[],
+  governing: Element | undefined,
+): BoardMessage[] => {
   const byId = new Map<string, Element>();
   for (const m of ownMessages) {
     const id = m.getAttribute('id');
@@ -234,7 +253,12 @@ const collectMessages = (ownMessages: readonly Element[], governing: Element | u
  */
 const hasLineLabel = (category: string): boolean => category !== 'FLX';
 
-const mapTrainRef = (category: string, number: string, line: string | undefined, operator: string | undefined): TrainRef => ({
+const mapTrainRef = (
+  category: string,
+  number: string,
+  line: string | undefined,
+  operator: string | undefined,
+): TrainRef => ({
   category,
   number,
   ...(line === undefined || !hasLineLabel(category) ? {} : { line }),
@@ -285,7 +309,10 @@ const mapDeparture = (
   const routeChanges =
     status === 'cancelled'
       ? []
-      : deriveRouteChanges(splitPath(planDp.getAttribute('ppth')), splitPath(change?.dp?.getAttribute('cpth')));
+      : deriveRouteChanges(
+          splitPath(planDp.getAttribute('ppth')),
+          splitPath(change?.dp?.getAttribute('cpth')),
+        );
 
   return {
     kind: 'departure',
@@ -334,7 +361,13 @@ const mapStop = (planStop: Element, changes: Map<string, FchgStop>): BoardEntry 
   const tl = child(planStop, 'tl');
   const category = tl?.getAttribute('c');
   const number = tl?.getAttribute('n');
-  if (id === null || category === null || category === undefined || number === null || number === undefined) {
+  if (
+    id === null ||
+    category === null ||
+    category === undefined ||
+    number === null ||
+    number === undefined
+  ) {
     return undefined;
   }
   const operator = tl?.getAttribute('o') ?? undefined;
@@ -378,7 +411,9 @@ const tripOf = (stopId: string): string => stopId.replace(/-\d+$/, '');
  * (live data, 2026-09-25: none of 26 partners pointed back), so the link is made to point both
  * ways here. A partner outside the mapped entries is dropped rather than left dangling.
  */
-const linkCoupledParts = (mapped: readonly { entry: BoardEntry; wings: readonly string[] }[]): BoardEntry[] => {
+const linkCoupledParts = (
+  mapped: readonly { entry: BoardEntry; wings: readonly string[] }[],
+): BoardEntry[] => {
   const idByTrip = new Map(mapped.map(({ entry }) => [tripOf(entry.id), entry.id]));
   const links = new Map<string, Set<string>>();
   const link = (from: string, to: string) => {
