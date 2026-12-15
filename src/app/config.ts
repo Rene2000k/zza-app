@@ -33,7 +33,7 @@ export const displayConfigSchema = z.object({
    * Freeze the clock at this instant (ISO 8601) — the demo mode of ADR-0004.
    * Only meaningful together with a fixture provider.
    */
-  simulatedTime: z.string().datetime({ offset: true }).optional(),
+  simulatedTime: z.iso.datetime({ offset: true }).optional(),
   /** Run the clock faster than real time; 60 turns a minute into a second. */
   timeFactor: z.coerce.number().positive().max(3600).optional(),
 });

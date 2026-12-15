@@ -13,6 +13,7 @@ local-data/
 node_modules/
 .pnp
 .pnp.js
+package-lock.json
 
 # Build output
 dist/
