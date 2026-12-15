@@ -79,7 +79,8 @@ describe('useFormations', () => {
       ({ input }: { input: StationBoard }) => useFormations(provider, input, 30),
       { wrapper, initialProps: { input: board } },
     );
-    const platforms = () => getFormation.mock.calls.map(([request]) => request.train.actualPlatform);
+    const platforms = () =>
+      getFormation.mock.calls.map(([request]) => request.train.actualPlatform);
 
     await waitFor(() => expect(platforms()).toContain('9'));
 
