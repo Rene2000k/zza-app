@@ -12,17 +12,45 @@
   /* How far in a cab end is cut, and how far a locomotive is slanted. */
   --cab: 24px;
   --nose: 8px;
+  /* Between two boxes, and between the strip and the arrow beside it. */
+  --gap: 5px;
 
+  /* The grid areas are the containing blocks of the absolutely placed arrow. */
+  position: relative;
   display: grid;
   grid-template-rows: auto 1fr;
   justify-content: center;
-  column-gap: 5px;
+  column-gap: var(--gap);
 }
 
 .section {
   grid-row: 1;
   min-width: 0;
   text-align: center;
+}
+
+/*
+ * The arrow for the direction of travel stands beside the leading coach, one gap away. It is
+ * placed absolutely in that coach's grid area, so it takes no column of its own and the strip
+ * stays centred as it was.
+ */
+.arrow {
+  position: absolute;
+  grid-row: 2;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+}
+
+.arrow[data-direction='start'] {
+  grid-column: 1 / 2;
+  right: calc(100% + var(--gap));
+}
+
+.arrow[data-direction='end'] {
+  grid-column: -2 / -1;
+  left: calc(100% + var(--gap));
 }
 
 /*
