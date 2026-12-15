@@ -24,10 +24,12 @@ const servingDirectory = () =>
   serving(() => Promise.resolve(new Response(directory, { status: 200 })));
 
 const request = (category: string, number: string): FormationRequest => ({
-  train: { category, number },
+  train: { category, number, actualPlatform: undefined },
   plannedDeparture: new Date('2026-03-10T08:00:00+01:00'),
-  station: 'Musterstadt Hbf',
+  station: { name: 'Musterstadt Hbf', evaNumber: 'ignored' },
   route: ['Beispielburg'],
+  // unused by the provider, but the interface requires it.
+  now: new Date('2026-03-10T07:00:00+01:00'),
 });
 
 afterEach(() => {
@@ -256,11 +258,12 @@ describe('createLocalFernbahnProvider — picking the variant', () => {
     plannedDeparture: string,
     { origin = 'Musterstadt Hbf', destination = 'Beispielburg' } = {},
   ): FormationRequest => ({
-    train: { category: 'ICE', number: '700' },
+    train: { category: 'ICE', number: '700', actualPlatform: undefined },
     plannedDeparture: new Date(plannedDeparture),
-    station: 'Mittelstadt',
+    station: { name: 'Mittelstadt', evaNumber: 'ignored' },
     origin,
     route: ['Zwischenhalt', destination],
+    now: new Date('2026-03-10T07:00:00+01:00'),
   });
 
   /** The number of the chosen variant's coach, or null for none. */
@@ -371,10 +374,11 @@ describe('createLocalFernbahnProvider — picking the variant', () => {
     serve(variant({ coach: '1' }), variant({ coach: '2', origin: 'Nebenort' }));
     expect(
       await chosen({
-        train: { category: 'ICE', number: '700' },
+        train: { category: 'ICE', number: '700', actualPlatform: undefined },
         plannedDeparture: new Date('2026-03-11T10:00:00+01:00'),
-        station: 'Mittelstadt',
+        station: { name: 'Mittelstadt', evaNumber: 'ignored' },
         route: ['Zwischenhalt', 'Beispielburg'],
+        now: new Date('2026-03-10T07:00:00+01:00'),
       }),
     ).toBeNull();
   });
@@ -429,7 +433,10 @@ describe('createLocalFernbahnProvider — picking the variant', () => {
     ).replace(/<form>[\s\S]*<\/form>/, '');
     serving(() => Promise.resolve(new Response(withoutYear, { status: 200 })));
     const on = (number: string) =>
-      chosen({ ...departing('2026-03-11T10:00:00+01:00'), train: { category: 'ICE', number } });
+      chosen({
+        ...departing('2026-03-11T10:00:00+01:00'),
+        train: { category: 'ICE', number, actualPlatform: undefined },
+      });
 
     expect(await on('700')).toBeNull();
     expect(await on('701')).toBeNull();
@@ -464,11 +471,12 @@ describe('createLocalFernbahnProvider — orienting at the Richtungswechsel', ()
     route: readonly string[],
   ): Promise<TrainFormation | null> =>
     await createLocalFernbahnProvider().getFormation({
-      train: { category: 'ICE', number: '700' },
+      train: { category: 'ICE', number: '700', actualPlatform: undefined },
       plannedDeparture: new Date('2026-03-11T10:00:00+01:00'),
-      station,
+      station: { name: station, evaNumber: 'ignored' },
       origin: 'Musterstadt Hbf',
       route,
+      now: new Date('2026-03-10T07:00:00+01:00'),
     });
 
   /** The coach numbers, section A first, of the train departing `station` towards `route`. */

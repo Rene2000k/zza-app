@@ -4,11 +4,20 @@ import { withSections } from '@/domain/formation';
 import type { StationBoard } from '@/domain/board';
 import type { BoardEntry, DepartureEntry } from '@/domain/boardEntry';
 import type { FormationProvider, FormationRequest } from '@/providers/types';
+import type { StationRef } from '@/domain/station';
+import { useClock } from './useClock';
 
-const requestFor = (entry: DepartureEntry, station: string): FormationRequest => ({
-  train: { category: entry.train.category, number: entry.train.number },
+const requestFor = (
+  entry: DepartureEntry,
+  station: StationRef | undefined,
+): Omit<FormationRequest, 'now'> => ({
+  train: {
+    category: entry.train.category,
+    number: entry.train.number,
+    actualPlatform: entry.platform.actual,
+  },
   plannedDeparture: entry.time.planned,
-  station,
+  station: { evaNumber: station?.evaNumber ?? '', name: station?.name ?? '' },
   ...(entry.origin === undefined ? {} : { origin: entry.origin.name }),
   route: [...entry.via, entry.destination].map((stop) => stop.name),
 });
@@ -33,16 +42,18 @@ export const useFormations = (
   board: StationBoard | undefined,
   refreshSeconds: number,
 ): StationBoard | undefined => {
-  const station = board?.station.name;
+  const clock = useClock();
+  const station = board?.station;
   const departures =
     board?.entries.filter((entry): entry is DepartureEntry => entry.kind === 'departure') ?? [];
 
   const answers = useQueries({
     queries: departures.map((entry) => {
-      const request = requestFor(entry, station ?? '');
+      const request = requestFor(entry, station);
       return {
         queryKey: ['formation', provider.id, request],
-        queryFn: ({ signal }: { signal: AbortSignal }) => provider.getFormation(request, signal),
+        queryFn: ({ signal }: { signal: AbortSignal }) =>
+          provider.getFormation({ ...request, now: clock.now() }, signal),
         // Jittered and seeded like the board's poll (see useBoard), so displays do not ask in
         // lockstep and the timer is not restarted on every render.
         refetchInterval: (query: { state: { dataUpdatedAt: number; errorUpdatedAt: number } }) =>
