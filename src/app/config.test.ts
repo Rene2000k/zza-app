@@ -77,6 +77,13 @@ describe('display configuration', () => {
     expect(result.config.formationProvider).toBe('fernbahn-local');
   });
 
+  it('takes tagesaktuelle Wagenreihungen from bahnhoftafel.de when told so', () => {
+    const result = parseConfig('?station=8000105&formationProvider=bahnhoftafel');
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.config.formationProvider).toBe('bahnhoftafel');
+  });
+
   it('round-trips through a share link', () => {
     const parsed = parseConfig('?station=8000105&platform=1a&refreshSeconds=45');
     expect(parsed.ok).toBe(true);

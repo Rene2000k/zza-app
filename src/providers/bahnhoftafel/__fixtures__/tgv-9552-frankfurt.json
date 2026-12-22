@@ -1,0 +1,159 @@
+{
+  "train": "TGV 9552",
+  "station": "8000105",
+  "platform": "3",
+  "direction": 100,
+  "sectors": [
+    {
+      "name": "A",
+      "start": 0,
+      "end": 18.5
+    },
+    {
+      "name": "B",
+      "start": 18.5,
+      "end": 33.7
+    },
+    {
+      "name": "C",
+      "start": 33.7,
+      "end": 50.5
+    },
+    {
+      "name": "D",
+      "start": 50.5,
+      "end": 62.3
+    },
+    {
+      "name": "E",
+      "start": 62.3,
+      "end": 74.1
+    },
+    {
+      "name": "F",
+      "start": 74.1,
+      "end": 100
+    }
+  ],
+  "groups": [
+    {
+      "name": null,
+      "number": "9552",
+      "destination": "Paris Est",
+      "model": null,
+      "series": null,
+      "carriages": [
+        {
+          "number": null,
+          "class": 0,
+          "sector": "C",
+          "position": {
+            "start": 47.5,
+            "end": 52.9
+          },
+          "closed": false,
+          "features": ["power_car"]
+        },
+        {
+          "number": "11",
+          "class": 1,
+          "sector": "C",
+          "position": {
+            "start": 42.2,
+            "end": 47.5
+          },
+          "closed": false,
+          "features": ["first_class"]
+        },
+        {
+          "number": "12",
+          "class": 1,
+          "sector": "C",
+          "position": {
+            "start": 36.9,
+            "end": 42.2
+          },
+          "closed": false,
+          "features": ["first_class"]
+        },
+        {
+          "number": "13",
+          "class": 1,
+          "sector": "B",
+          "position": {
+            "start": 31.5,
+            "end": 36.9
+          },
+          "closed": false,
+          "features": ["first_class"]
+        },
+        {
+          "number": "14",
+          "class": 2,
+          "sector": "B",
+          "position": {
+            "start": 26.2,
+            "end": 31.5
+          },
+          "closed": false,
+          "features": []
+        },
+        {
+          "number": "15",
+          "class": 2,
+          "sector": "B",
+          "position": {
+            "start": 20.9,
+            "end": 26.2
+          },
+          "closed": false,
+          "features": []
+        },
+        {
+          "number": "16",
+          "class": 2,
+          "sector": "A",
+          "position": {
+            "start": 15.5,
+            "end": 20.9
+          },
+          "closed": false,
+          "features": []
+        },
+        {
+          "number": "17",
+          "class": 2,
+          "sector": "A",
+          "position": {
+            "start": 10.2,
+            "end": 15.5
+          },
+          "closed": false,
+          "features": []
+        },
+        {
+          "number": "18",
+          "class": 2,
+          "sector": "A",
+          "position": {
+            "start": 4.9,
+            "end": 10.2
+          },
+          "closed": false,
+          "features": []
+        },
+        {
+          "number": null,
+          "class": 0,
+          "sector": "A",
+          "position": {
+            "start": 0,
+            "end": 4.9
+          },
+          "closed": false,
+          "features": ["power_car"]
+        }
+      ]
+    }
+  ]
+}

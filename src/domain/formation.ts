@@ -51,13 +51,20 @@ export const isPlaced = (formation: TrainFormation): boolean =>
   formation.coaches.every((coach) => coach.section !== undefined);
 
 /**
+ * The length every platform is taken to have while real platform geometry is not modelled: what
+ * the generic placement below places trains on, and what a source's positions in percent of the
+ * platform are converted against.
+ */
+export const NOMINAL_PLATFORM_METRES = 400;
+
+/**
  * The platform a train is placed on when its source gives no Bahnsteigabschnitte.
  *
  * PoC placeholder: every platform is taken as 400 m with six equal Bahnsteigabschnitte and the
  * train stopping centred. Real per-station platform geometry and stop positions would replace
  * this; until then the placement is only plausible, not right.
  */
-const GENERIC_PLATFORM = { lengthMetres: 400, sections: 'ABCDEF' } as const;
+const GENERIC_PLATFORM = { lengthMetres: NOMINAL_PLATFORM_METRES, sections: 'ABCDEF' } as const;
 
 /**
  * Gives every coach a Bahnsteigabschnitt. A Wagenreihung whose coaches all have one is returned

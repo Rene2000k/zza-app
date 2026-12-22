@@ -1,0 +1,110 @@
+{
+  "train": "IC 2083",
+  "station": "8000096",
+  "platform": "3",
+  "direction": 0,
+  "sectors": [
+    {
+      "name": "A",
+      "start": 0,
+      "end": 17.1
+    },
+    {
+      "name": "B",
+      "start": 17.1,
+      "end": 33.9
+    },
+    {
+      "name": "C",
+      "start": 33.9,
+      "end": 51
+    },
+    {
+      "name": "D",
+      "start": 51,
+      "end": 69.8
+    },
+    {
+      "name": "E",
+      "start": 69.8,
+      "end": 100
+    }
+  ],
+  "groups": [
+    {
+      "name": null,
+      "number": "2083",
+      "destination": "Singen(Hohentwiel)",
+      "model": null,
+      "series": null,
+      "carriages": [
+        {
+          "number": null,
+          "class": 0,
+          "sector": "C",
+          "position": {
+            "start": 36.8,
+            "end": 46.2
+          },
+          "closed": false,
+          "features": ["locomotive"]
+        },
+        {
+          "number": "5",
+          "class": 1,
+          "sector": "C",
+          "position": {
+            "start": 46.2,
+            "end": 55.7
+          },
+          "closed": false,
+          "features": ["first_class", "double_deck", "comfort", "quiet_zone"]
+        },
+        {
+          "number": "4",
+          "class": 2,
+          "sector": "D",
+          "position": {
+            "start": 55.7,
+            "end": 65.1
+          },
+          "closed": false,
+          "features": ["double_deck", "comfort", "bike"]
+        },
+        {
+          "number": "3",
+          "class": 2,
+          "sector": "D",
+          "position": {
+            "start": 65.1,
+            "end": 74.6
+          },
+          "closed": false,
+          "features": ["double_deck", "bike"]
+        },
+        {
+          "number": "2",
+          "class": 2,
+          "sector": "E",
+          "position": {
+            "start": 74.6,
+            "end": 84
+          },
+          "closed": false,
+          "features": ["double_deck", "bike"]
+        },
+        {
+          "number": "1",
+          "class": 2,
+          "sector": "E",
+          "position": {
+            "start": 84,
+            "end": 93.4
+          },
+          "closed": false,
+          "features": ["double_deck", "infant_cabin", "wheelchair", "bike"]
+        }
+      ]
+    }
+  ]
+}

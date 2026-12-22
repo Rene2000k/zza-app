@@ -1,0 +1,142 @@
+{
+  "train": "ICE 319",
+  "station": "8000207",
+  "platform": "4 A-C",
+  "direction": 0,
+  "sectors": [
+    {
+      "name": "A",
+      "start": 0,
+      "end": 23.5
+    },
+    {
+      "name": "B",
+      "start": 23.5,
+      "end": 32.7
+    },
+    {
+      "name": "C",
+      "start": 32.7,
+      "end": 43.4
+    },
+    {
+      "name": "D",
+      "start": 43.4,
+      "end": 55.5
+    },
+    {
+      "name": "E",
+      "start": 55.5,
+      "end": 66.7
+    },
+    {
+      "name": "F",
+      "start": 66.7,
+      "end": 80.1
+    },
+    {
+      "name": "G",
+      "start": 80.1,
+      "end": 100
+    }
+  ],
+  "groups": [
+    {
+      "name": "ICE8008",
+      "number": "319",
+      "destination": "Frankfurt(Main)Hbf",
+      "model": null,
+      "series": "408",
+      "carriages": [
+        {
+          "number": "21",
+          "class": 2,
+          "sector": "A",
+          "position": {
+            "start": 10.8,
+            "end": 15.8
+          },
+          "closed": false,
+          "features": ["bike"]
+        },
+        {
+          "number": "22",
+          "class": 2,
+          "sector": "A",
+          "position": {
+            "start": 15.8,
+            "end": 20.8
+          },
+          "closed": false,
+          "features": ["quiet_zone"]
+        },
+        {
+          "number": "23",
+          "class": 2,
+          "sector": "A",
+          "position": {
+            "start": 20.8,
+            "end": 25.7
+          },
+          "closed": false,
+          "features": []
+        },
+        {
+          "number": "24",
+          "class": 2,
+          "sector": "B",
+          "position": {
+            "start": 25.7,
+            "end": 30.7
+          },
+          "closed": false,
+          "features": []
+        },
+        {
+          "number": "25",
+          "class": 2,
+          "sector": "B",
+          "position": {
+            "start": 30.7,
+            "end": 35.7
+          },
+          "closed": false,
+          "features": ["family_zone", "infant_cabin", "wheelchair"]
+        },
+        {
+          "number": "26",
+          "class": 2,
+          "sector": "C",
+          "position": {
+            "start": 35.7,
+            "end": 40.6
+          },
+          "closed": false,
+          "features": ["bistro", "comfort"]
+        },
+        {
+          "number": "28",
+          "class": 1,
+          "sector": "C",
+          "position": {
+            "start": 40.6,
+            "end": 45.6
+          },
+          "closed": false,
+          "features": ["first_class"]
+        },
+        {
+          "number": "29",
+          "class": 1,
+          "sector": "D",
+          "position": {
+            "start": 45.6,
+            "end": 50.6
+          },
+          "closed": false,
+          "features": ["first_class", "comfort", "quiet_zone"]
+        }
+      ]
+    }
+  ]
+}
