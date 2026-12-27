@@ -1,0 +1,131 @@
+{
+  "train": "ICE 1524",
+  "station": "8000207",
+  "platform": "5",
+  "direction": 0,
+  "sectors": [
+    {
+      "name": "A",
+      "start": 0,
+      "end": 23.7
+    },
+    {
+      "name": "B",
+      "start": 23.7,
+      "end": 32.8
+    },
+    {
+      "name": "C",
+      "start": 32.8,
+      "end": 43.4
+    },
+    {
+      "name": "D",
+      "start": 43.4,
+      "end": 55.6
+    },
+    {
+      "name": "E",
+      "start": 55.6,
+      "end": 66.8
+    },
+    {
+      "name": "F",
+      "start": 66.8,
+      "end": 80.1
+    },
+    {
+      "name": "G",
+      "start": 80.1,
+      "end": 100
+    }
+  ],
+  "groups": [
+    {
+      "name": "ICE1176",
+      "number": "1524",
+      "destination": "Dortmund Hbf",
+      "model": null,
+      "series": "411.S2",
+      "carriages": [
+        {
+          "number": "21",
+          "class": 2,
+          "sector": "C",
+          "position": {
+            "start": 40.6,
+            "end": 46.5
+          },
+          "closed": false,
+          "features": ["quiet_zone"]
+        },
+        {
+          "number": "22",
+          "class": 2,
+          "sector": "D",
+          "position": {
+            "start": 46.5,
+            "end": 52.3
+          },
+          "closed": false,
+          "features": ["wheelchair", "quiet_zone"]
+        },
+        {
+          "number": "23",
+          "class": 2,
+          "sector": "D",
+          "position": {
+            "start": 52.3,
+            "end": 58.2
+          },
+          "closed": false,
+          "features": []
+        },
+        {
+          "number": "24",
+          "class": 2,
+          "sector": "E",
+          "position": {
+            "start": 58.2,
+            "end": 64
+          },
+          "closed": false,
+          "features": ["family_zone", "bike"]
+        },
+        {
+          "number": "26",
+          "class": 0,
+          "sector": "E",
+          "position": {
+            "start": 64,
+            "end": 69.9
+          },
+          "closed": false,
+          "features": ["bistro", "infant_cabin"]
+        },
+        {
+          "number": "27",
+          "class": 12,
+          "sector": "F",
+          "position": {
+            "start": 69.9,
+            "end": 75.7
+          },
+          "closed": false,
+          "features": ["first_class", "comfort"]
+        },
+        {
+          "number": "28",
+          "class": 1,
+          "sector": "F",
+          "position": {
+            "start": 75.7,
+            "end": 81.6
+          },
+          "closed": false,
+          "features": ["first_class", "comfort", "quiet_zone"]
+        }
+      ]
+    }
+  ]
+}

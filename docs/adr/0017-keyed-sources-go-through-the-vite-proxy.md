@@ -54,8 +54,10 @@ reach the browser? The decision applies to every future source of that kind, not
 
 ## Decision Outcome
 
-**Recommendation: O01.** `vite.config.ts` declares one proxy entry per key-bearing source, under
-`/api/<source>`, for both `server.proxy` and `preview.proxy`. The entry forwards to the source and
+**Recommendation: O01.** `vite.config.ts` passes one proxy entry per key-bearing source, under
+`/api/<source>`, to both `server.proxy` and `preview.proxy`. A pure function in
+`server/keyedSources.ts` builds the entries from the environment, so they can be unit-tested and a
+new source is one more line in its list. The entry forwards to the source and
 adds its `Authorization` header from an environment variable. Vite's config reads that variable with
 `loadEnv` from the git-ignored `.env`, under a name without the `VITE_` prefix, so it never enters
 the bundle. For bahnhoftafel this is `/api/bahnhoftafel` → `https://developer.bahnhoftafel.de/v1`,

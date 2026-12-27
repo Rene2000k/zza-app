@@ -107,10 +107,15 @@ How the answer is mapped, so that the domain model carries what the source state
   percentage width against a nominal platform length. The Abschnitte themselves, with their real
   extent, are not modelled yet; that is a separate decision.
 - Classes `1`, `2`, `12` and `0` become `first`, `second`, `mixed` and `none`. Features map as follows:
-  `bike` to `bicycles`, `bistro`, `wheelchair`, `family_zone` to `familyZone`, `quiet_zone` to
-  `quietZone`, `locomotive`, and `power_car` to `powerCar`. `first_class` is dropped because the class
-  carries it. `comfort`, `infant_cabin`, `double_deck` and `closed` are dropped until a design draws
-  them.
+  `bike` to `bicycles`, `bistro` to `dining`, `wheelchair`, `family_zone` to `familyZone`,
+  `quiet_zone` to `quietZone`, `locomotive`, and `power_car` to `powerCar`. The source calls every
+  on-board restaurant `bistro`, an ICE 4's Bordrestaurant included, and the display shows one
+  restaurant pictogram for both. `first_class` is dropped because the class carries it. `comfort`,
+  `infant_cabin`, `double_deck` and `closed` are dropped until a design draws them.
+- The source does not flag control cars. In a group whose `series` is a multiple unit with a cab
+  car at each end (ICE 2, the ICE 3 family, ICE T, ICE 4), the group's end vehicles that are not
+  power cars become `controlCar`. Any other series gets none: whether a loco-hauled train runs with
+  a control car cannot be told from the answer, and no control car is better than a wrong one.
 - `FormationRequest` gains `station: { eva, name }` in place of the station name, and the current
   platform. The provider uses the EVA; fernbahn keeps matching by name.
 - The provider caches its answers itself, as ADR-0015 foresees. An answer holds about 15 minutes, and

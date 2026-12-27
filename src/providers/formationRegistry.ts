@@ -1,3 +1,4 @@
+import { createBahnhoftafelProvider } from './bahnhoftafel';
 import { createLocalFernbahnProvider } from './fernbahn';
 import type { FormationProvider } from './types';
 
@@ -18,6 +19,7 @@ const createNoFormationProvider = (): FormationProvider => ({
 const factories: Record<string, () => FormationProvider> = {
   none: createNoFormationProvider,
   'fernbahn-local': createLocalFernbahnProvider,
+  bahnhoftafel: createBahnhoftafelProvider,
 };
 
 /**

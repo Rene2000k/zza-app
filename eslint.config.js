@@ -49,7 +49,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['vite.config.ts', 'eslint.config.js'],
+    files: ['vite.config.ts', 'eslint.config.js', 'server/**/*.ts'],
     languageOptions: { globals: globals.node },
     ...tseslint.configs.disableTypeChecked,
   },
