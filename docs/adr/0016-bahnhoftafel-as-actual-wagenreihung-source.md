@@ -120,8 +120,19 @@ How the answer is mapped, so that the domain model carries what the source state
   platform. The provider uses the EVA; fernbahn keeps matching by name.
 - The provider caches its answers itself, as ADR-0015 foresees. An answer holds about 15 minutes, and
   about 2 minutes from 30 minutes before departure, when late changes are made. A platform change
-  makes a new request and so bypasses the cache. On 429 it waits for `Retry-After` and answers `null`
-  meanwhile.
+  makes a new request and so bypasses the cache. On 429 it waits for `Retry-After` and meanwhile
+  answers with the last Wagenreihung it kept for the request, up to 15 minutes old, or else `null`.
+  _Amended 2026-12-22:_ the cache lives in `localStorage`, not in the provider's memory, and the 429
+  pause with it. All tabs of the app share one key's bucket, and a reload asked for the whole board
+  at once: 8 open tabs, each with an in-memory cache, emptied the bucket on every start. With the
+  shared cache, a second tab or a reload finds what is already kept. What the browser does not store,
+  because it refuses storage or is full, the provider keeps in its memory. `Retry-After` is read in
+  seconds only: its HTTP-date form is wall-clock time, which the display clock (ADR-0004) need not
+  follow.
+  _Amended 2026-12-27:_ during a 429 pause the last known answer is shown instead of `null`. Close to
+  departure an answer holds only 2 minutes, so a pause would otherwise blank a Wagenreihung already on
+  display just when passengers look for their coach. One up to 15 minutes old is more useful than
+  none, and a platform change still never shows the old one.
 - `404 formation_not_found` and `502 upstream_unavailable` mean "no Wagenreihung" (`null`), the normal
   idle state. `401`, `403` and an unreachable proxy are real errors and show in the diagnostics.
 - The display names its sources, bahnhoftafel.de among them, in a shared block that each design places
@@ -138,7 +149,9 @@ risk.
 - Each user needs a bahnhoftafel key and a local proxy that attaches it (decided separately).
 - Load has to be watched. The view model asks once per departure and poll. A station overview with 20
   entries, at the 60 s poll, would ask 20 times a minute without the provider's cache, against a
-  bucket of 30 that refills 60 per minute. The cache keeps this to a fraction.
+  bucket of 30 that refills 60 per minute. The cache keeps this to a fraction. Shared across tabs
+  and reloads, it also keeps several open tabs from multiplying it. Two tabs that load at the very
+  same moment can still both ask once.
 - It stops working when the diagnostics report 401 or 403, the key is locked, or every answer turns
   into 502. The fallback is `fernbahn-local` for planmäßige Wagenreihungen, then `none`.
 - If DB's coach-sequence endpoint reopens, O05 becomes the escape hatch. So does O04, should a free
