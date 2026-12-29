@@ -5,6 +5,9 @@ import type { Clock } from '@/platform/clock';
 /** Entries kept in memory; older ones fall out. A day of failed 30-s polls fits easily. */
 export const LOG_CAPACITY = 300;
 
+/** A Wagenreihung failure not seen for this long is logged again when it comes back. */
+export const FORMATION_FAILURE_QUIET_MS = 10 * 60_000;
+
 /** Every line on the console starts with this, so it can be filtered out of a browser log. */
 export const CONSOLE_PREFIX = '[zza]';
 
@@ -25,18 +28,35 @@ export interface Outage {
   readonly failures: number;
 }
 
-/** What the debug view shows; replaced as a whole on every change. */
+export interface LoggedError {
+  readonly at: Date;
+  readonly message: string;
+}
+
+/** How the Wagenreihung lookups went, one per train and poll; apart from the board's polls. */
+export interface FormationLookups {
+  /** Answered lookups, "no Wagenreihung" included. */
+  readonly successes: number;
+  readonly failures: number;
+  readonly lastError: LoggedError | undefined;
+}
+
+/**
+ * What the debug view shows; replaced as a whole on every change. The counters, errors and
+ * outages at the top level are the board's; the Wagenreihung lookups have theirs in `formation`.
+ */
 export interface DiagnosticsSnapshot {
   readonly startedAt: Date;
   readonly successes: number;
   readonly failures: number;
   readonly lastSuccessAt: Date | undefined;
-  readonly lastError: { readonly at: Date; readonly message: string } | undefined;
+  readonly lastError: LoggedError | undefined;
   /** Start of the outage still going on, if any. */
   readonly outageSince: Date | undefined;
   /** Failed polls in the outage still going on. */
   readonly failureStreak: number;
   readonly longestOutage: Outage | undefined;
+  readonly formation: FormationLookups;
   /** Oldest first. */
   readonly entries: readonly LogEntry[];
 }
@@ -45,6 +65,8 @@ export interface DiagnosticsSnapshot {
 export interface DiagnosticsLog {
   readonly boardSucceeded: () => void;
   readonly boardFailed: (error: unknown) => void;
+  readonly formationSucceeded: () => void;
+  readonly formationFailed: (error: unknown) => void;
   readonly note: (level: LogLevel, text: string) => void;
   readonly subscribe: (listener: () => void) => () => void;
   readonly getSnapshot: () => DiagnosticsSnapshot;
@@ -81,6 +103,8 @@ export const createDiagnosticsLog = (
 ): DiagnosticsLog => {
   const listeners = new Set<() => void>();
   let seq = 0;
+  /** When each Wagenreihung failure, by its message, was last seen. */
+  const formationFailureSeenAt = new Map<string, number>();
   let snapshot: DiagnosticsSnapshot = {
     startedAt: clock.now(),
     successes: 0,
@@ -90,6 +114,7 @@ export const createDiagnosticsLog = (
     outageSince: undefined,
     failureStreak: 0,
     longestOutage: undefined,
+    formation: { successes: 0, failures: 0, lastError: undefined },
     entries: [],
   };
 
@@ -143,6 +168,36 @@ export const createDiagnosticsLog = (
           failureStreak: snapshot.failureStreak + 1,
         },
         { level: 'warn', text: `Abruf fehlgeschlagen: ${message}` },
+      );
+    },
+
+    formationSucceeded: () => {
+      const { formation } = snapshot;
+      update({ formation: { ...formation, successes: formation.successes + 1 } });
+    },
+
+    // Every train on the board is looked up on every poll, so a missing key would fill the
+    // buffer within minutes and push the board's outages out. A failure is therefore logged
+    // when it starts, not while it goes on: that shows in the counter and the last error's
+    // time. An answer for another train does not end it, since a source can fail for some only.
+    formationFailed: (error) => {
+      const now = clock.now();
+      const message = describeError(error);
+      const seenAt = formationFailureSeenAt.get(message);
+      const isOngoing = seenAt !== undefined && now.getTime() - seenAt < FORMATION_FAILURE_QUIET_MS;
+      formationFailureSeenAt.set(message, now.getTime());
+      const { formation } = snapshot;
+      update(
+        {
+          formation: {
+            ...formation,
+            failures: formation.failures + 1,
+            lastError: { at: now, message },
+          },
+        },
+        isOngoing
+          ? undefined
+          : { level: 'warn', text: `Wagenreihung: Abruf fehlgeschlagen: ${message}` },
       );
     },
 

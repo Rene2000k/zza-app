@@ -3,6 +3,7 @@ import { ProviderError } from '@/providers/errors';
 import { manualClock } from '@/platform/clock';
 import {
   CONSOLE_PREFIX,
+  FORMATION_FAILURE_QUIET_MS,
   LOG_CAPACITY,
   createDiagnosticsLog,
   formatDuration,
@@ -68,6 +69,46 @@ describe('diagnostics log', () => {
 
     const longest = log.getSnapshot().longestOutage;
     expect(longest && longest.to.getTime() - longest.from.getTime()).toBe(20 * 60_000);
+  });
+
+  it('logs a Wagenreihung failure once while it repeats, and counts every one', () => {
+    const { clock, log, written } = setup();
+    const unauthorized = new ProviderError('no key', { status: 401 });
+    log.formationFailed(unauthorized);
+    clock.advance(30_000);
+    log.formationFailed(unauthorized);
+
+    expect(written.map((entry) => entry.text)).toEqual([
+      'Wagenreihung: Abruf fehlgeschlagen: HTTP 401 — no key',
+    ]);
+    expect(log.getSnapshot().formation).toMatchObject({
+      failures: 2,
+      lastError: { at: clock.now(), message: 'HTTP 401 — no key' },
+    });
+  });
+
+  it('does not log a Wagenreihung failure anew because other trains are answered', () => {
+    const { clock, log, written } = setup();
+    for (let poll = 0; poll < 60; poll += 1) {
+      log.formationFailed(new Error('a'));
+      log.formationSucceeded();
+      log.formationFailed(new Error('b'));
+      clock.advance(30_000);
+    }
+
+    expect(written.map((entry) => entry.text)).toEqual([
+      'Wagenreihung: Abruf fehlgeschlagen: a',
+      'Wagenreihung: Abruf fehlgeschlagen: b',
+    ]);
+  });
+
+  it('logs a Wagenreihung failure again when it comes back after a quiet while', () => {
+    const { clock, log, written } = setup();
+    log.formationFailed(new Error('a'));
+    clock.advance(FORMATION_FAILURE_QUIET_MS);
+    log.formationFailed(new Error('a'));
+
+    expect(written).toHaveLength(2);
   });
 
   it('keeps a bounded number of entries, dropping the oldest', () => {

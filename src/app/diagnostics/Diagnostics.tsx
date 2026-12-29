@@ -22,7 +22,7 @@ export interface DiagnosticsProps {
 export const Diagnostics = ({ config, log: given, children }: DiagnosticsProps) => {
   const [log] = useState(() => given ?? createDiagnosticsLog());
   useLogStartup(log, config);
-  useRecordBoardResults(log);
+  useRecordQueryResults(log);
   useRecordConnectivity(log);
   return <DiagnosticsContext.Provider value={log}>{children}</DiagnosticsContext.Provider>;
 };
@@ -35,19 +35,26 @@ const useLogStartup = (log: DiagnosticsLog, config: DisplayConfig) => {
 };
 
 /**
- * Logs every board result — one entry per poll, after its retries. Read from the query cache
- * rather than from the board hook, so recording adds no second poller.
+ * Records every result of the board, after its retries, and of the Wagenreihung lookups. Read
+ * from the query cache rather than from the hooks, so recording adds no second poller. A train
+ * without a Wagenreihung is answered with `null`, which is a success like any other.
  */
-const useRecordBoardResults = (log: DiagnosticsLog) => {
+const useRecordQueryResults = (log: DiagnosticsLog) => {
   const queryClient = useQueryClient();
   useEffect(() => {
-    const recordBoardResult = (event: QueryCacheNotifyEvent) => {
-      if (event.type !== 'updated' || !matchQuery({ queryKey: ['board'] }, event.query)) return;
-      if (event.action.type === 'success') log.boardSucceeded();
-      if (event.action.type === 'error') log.boardFailed(event.action.error);
+    const recordResult = (event: QueryCacheNotifyEvent) => {
+      if (event.type !== 'updated') return;
+      if (matchQuery({ queryKey: ['board'] }, event.query)) {
+        if (event.action.type === 'success') log.boardSucceeded();
+        if (event.action.type === 'error') log.boardFailed(event.action.error);
+      }
+      if (matchQuery({ queryKey: ['formation'] }, event.query)) {
+        if (event.action.type === 'success') log.formationSucceeded();
+        if (event.action.type === 'error') log.formationFailed(event.action.error);
+      }
     };
     // subscribe returns the matching unsubscribe, which serves as the cleanup.
-    return queryClient.getQueryCache().subscribe(recordBoardResult);
+    return queryClient.getQueryCache().subscribe(recordResult);
   }, [log, queryClient]);
 };
 

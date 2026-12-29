@@ -5,7 +5,7 @@ import { formatDuration } from './diagnosticsLog';
 import { describeConfig } from '../config';
 import { isShortcut } from '../shortcuts';
 import { formatTrainRef } from '@/domain/train';
-import type { DiagnosticsLog, DiagnosticsSnapshot } from './diagnosticsLog';
+import type { DiagnosticsLog, DiagnosticsSnapshot, LoggedError } from './diagnosticsLog';
 import type { DisplayConfig } from '../config';
 import type { TrainFormation } from '@/domain/formation';
 import type { ZzaBoardViewModel } from '@/hooks/useZzaBoard';
@@ -83,18 +83,20 @@ const OverlayContent = ({
         <dd>{snapshot.lastSuccessAt === undefined ? '—' : formatTime(snapshot.lastSuccessAt)}</dd>
         <dt>Datenalter</dt>
         <dd>{board.state === 'ready' ? `${board.dataAgeSeconds} s` : board.state}</dd>
-        <dt>Letzter Fehler</dt>
-        <dd>
-          {snapshot.lastError === undefined
-            ? '—'
-            : `${formatTime(snapshot.lastError.at)} — ${snapshot.lastError.message}`}
-        </dd>
-        <dt>Abrufe</dt>
+        <dt>Letzter Fehler Board</dt>
+        <dd>{describeLastError(snapshot.lastError)}</dd>
+        <dt>Abrufe Board</dt>
         <dd>
           {snapshot.successes} ok · {snapshot.failures} fehlgeschlagen
         </dd>
         <dt>Ausfall</dt>
         <dd>{describeOutages(snapshot)}</dd>
+        <dt>Letzter Fehler Wagenreihung</dt>
+        <dd>{describeLastError(snapshot.formation.lastError)}</dd>
+        <dt>Abrufe Wagenreihung</dt>
+        <dd>
+          {snapshot.formation.successes} ok · {snapshot.formation.failures} fehlgeschlagen
+        </dd>
       </dl>
 
       <h3>Aktueller Zug</h3>
@@ -131,6 +133,9 @@ const OverlayContent = ({
     </aside>
   );
 };
+
+const describeLastError = (error: LoggedError | undefined): string =>
+  error === undefined ? '—' : `${formatTime(error.at)} — ${error.message}`;
 
 const describeOutages = (snapshot: DiagnosticsSnapshot): string => {
   const parts: string[] = [];
