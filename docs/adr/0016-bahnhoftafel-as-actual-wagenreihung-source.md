@@ -137,6 +137,9 @@ How the answer is mapped, so that the domain model carries what the source state
   idle state. `401`, `403` and an unreachable proxy are real errors and show in the diagnostics.
 - The display names its sources, bahnhoftafel.de among them, in a shared block that each design places
   in its bottom margin, as the terms require.
+  _Amended 2026-12-29:_ the app names them instead, in the black letterbox margin below the scaled
+  picture, so the note never becomes part of the reproduced display. When the screen leaves no room
+  below the picture, the note is not shown; the diagnostics name the sources in every case.
 
 Accepted trade-off: D06. The source is one private operator's project without an SLA, behind a
 Discord-gated key, and can block a key or close at any time. That is acceptable because the

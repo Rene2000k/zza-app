@@ -1,7 +1,10 @@
 import { findDesign } from '@/designs/registry';
 import { useZzaBoard } from '@/hooks/useZzaBoard';
+import { createProvider } from '@/providers/departureRegistry';
+import { createFormationProvider } from '@/providers/formationRegistry';
 import { DisplayCanvas } from './DisplayCanvas';
 import { DiagnosticsOverlay } from './diagnostics/DiagnosticsOverlay';
+import type { DataSources } from './DisplayCanvas';
 import type { DisplayConfig } from './config';
 
 export interface DesignHostProps {
@@ -25,10 +28,17 @@ export const DesignHost = ({ config }: DesignHostProps) => {
 
   return (
     <>
-      <DisplayCanvas canvas={design.canvas}>
+      <DisplayCanvas canvas={design.canvas} sources={activeSources(config)}>
         <design.Component board={board} />
       </DisplayCanvas>
       <DiagnosticsOverlay config={config} board={board} />
     </>
   );
+};
+
+const activeSources = ({ provider, formationProvider }: DisplayConfig): DataSources => {
+  const departures = createProvider(provider).name;
+  return formationProvider === 'none'
+    ? { departures }
+    : { departures, formations: createFormationProvider(formationProvider).name };
 };

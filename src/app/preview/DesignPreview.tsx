@@ -4,6 +4,9 @@ import { DisplayCanvas } from '../DisplayCanvas';
 import styles from './DesignPreview.module.css';
 import { previewScenarios } from './scenarios';
 
+/** No provider takes part here, so the source note must not name a real one. */
+const previewSources = { departures: 'Beispieldaten', formations: 'Beispieldaten' };
+
 /**
  * The design playground: any design against any scenario, at `/preview`.
  *
@@ -61,7 +64,7 @@ export const DesignPreview = () => {
         {design === undefined || scenario === undefined ? (
           <p role="alert">Unbekanntes Design oder Szenario.</p>
         ) : (
-          <DisplayCanvas canvas={design.canvas}>
+          <DisplayCanvas canvas={design.canvas} sources={previewSources}>
             <design.Component board={scenario.board} />
           </DisplayCanvas>
         )}

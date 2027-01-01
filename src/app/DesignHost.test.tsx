@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ClockContext } from './ClockContext';
 import { DesignHost } from './DesignHost';
 import { displayConfigSchema } from './config';
@@ -68,6 +68,32 @@ describe('design host', () => {
 
     clock.advance(91_000);
     expect(await screen.findByText(/veraltet/, {}, { timeout: 2_000 })).toBeDefined();
+  });
+
+  describe('with a margin below the picture', () => {
+    beforeEach(() => {
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(960);
+      vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(740);
+    });
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    });
+
+    it('names the departure source alone when no Wagenreihung source is chosen', async () => {
+      renderDisplay({ formationProvider: 'none' });
+      expect(await screen.findByText('Daten: Mock (Fixtures)')).toBeDefined();
+    });
+
+    it('names the Wagenreihung source next to the departure source', async () => {
+      vi.stubGlobal('fetch', () => Promise.reject(new TypeError('offline')));
+      renderDisplay({ formationProvider: 'fernbahn-local' });
+      expect(
+        await screen.findByText(
+          'Daten: Mock (Fixtures) · Wagenreihung: fernbahn.de (lokale Kopie)',
+        ),
+      ).toBeDefined();
+    });
   });
 
   it('reports an unknown design instead of rendering nothing', async () => {
