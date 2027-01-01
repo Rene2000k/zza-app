@@ -1,5 +1,6 @@
 /* The surround of a real display is dark and takes no part in the picture. */
 .frame {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -12,4 +13,20 @@
 .canvas {
   flex: none;
   transform-origin: center center;
+}
+
+/* Belongs to the app, not to the picture. Its height comes from the component, which checks
+   that the margin has room for it. */
+.note {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin: 0;
+  overflow: hidden;
+  color: #9a9aa6;
+  font-size: 12px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
